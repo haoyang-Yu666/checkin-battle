@@ -1,4 +1,4 @@
-<view class="room-card" bindtap="onTap">
+<view class="room-card card-border-{{borderStatus}}" bindtap="onTap">
   <view class="card-top">
     <text class="room-title">{{room.title}}</text>
     <view class="status-tag status-{{room.status}}">
@@ -21,10 +21,22 @@
     </view>
   </view>
 
+  <!-- 进度条 (进行中或已结束) -->
+  <view class="progress-section" wx:if="{{room.status === 'ongoing' || room.status === 'finished'}}">
+    <view class="progress-header">
+      <text class="progress-label">打卡进度</text>
+      <text class="progress-value">{{daysElapsed}} / {{room.duration}} 天</text>
+    </view>
+    <view class="progress-bar">
+      <view class="progress-fill fill-{{progressColor}}" style="width: {{progressPercent}}%"></view>
+    </view>
+  </view>
+
   <!-- 进行中显示今日打卡状态 -->
   <view class="checkin-status" wx:if="{{room.status === 'ongoing'}}">
-    <text class="status-text {{todayChecked ? 'checked' : 'unchecked'}}">
-      {{todayChecked ? '今日已打卡 ✓' : '今日未打卡，抓紧！'}}
-    </text>
+    <view class="checkin-indicator {{todayChecked ? 'checked' : 'unchecked'}}">
+      <view class="checkin-dot {{todayChecked ? 'dot-checked' : 'dot-unchecked'}}"></view>
+      <text class="checkin-text">{{todayChecked ? '今日已打卡' : '今日未打卡，抓紧！'}}</text>
+    </view>
   </view>
 </view>

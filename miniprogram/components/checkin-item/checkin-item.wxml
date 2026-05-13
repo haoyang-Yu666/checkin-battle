@@ -1,4 +1,5 @@
-<view class="checkin-item">
+<view class="checkin-item anim-fade-in">
+  <!-- 头部：头像+昵称+日期 -->
   <view class="item-header">
     <image class="item-avatar" src="{{record.user_avatarUrl || '/images/default-avatar.png'}}" mode="aspectFill"></image>
     <view class="item-user">
@@ -6,8 +7,51 @@
       <text class="item-date">{{record.date}}</text>
     </view>
   </view>
-  <image class="item-image" src="{{record.image_url}}" mode="aspectFill" bindtap="onImageTap"></image>
-  <view class="item-content">
+
+  <!-- 多图画廊 -->
+  <view class="item-gallery" wx:if="{{record.image_urls && record.image_urls.length > 0}}">
+    <scroll-view class="gallery-scroll" scroll-x enable-flex enhanced show-scrollbar="{{false}}">
+      <image
+        wx:for="{{record.image_urls}}"
+        wx:key="*this"
+        class="gallery-image {{record.image_urls.length === 1 ? 'gallery-image-single' : ''}}"
+        src="{{item}}"
+        mode="{{record.image_urls.length === 1 ? 'aspectFill' : 'aspectFill'}}"
+        data-url="{{item}}"
+        bindtap="onImageTap"
+      ></image>
+    </scroll-view>
+    <!-- 图片指示器 -->
+    <view class="gallery-dots" wx:if="{{record.image_urls.length > 1}}">
+      <view class="dot" wx:for="{{record.image_urls}}" wx:key="*this"></view>
+    </view>
+  </view>
+
+  <!-- 内容 -->
+  <view class="item-content" wx:if="{{record.content}}">
     <text>{{record.content}}</text>
+  </view>
+
+  <!-- 互动栏：点赞 + 评论 -->
+  <view class="item-actions">
+    <view class="action-btn" bindtap="onLikeTap">
+      <text class="action-icon {{liked ? 'icon-liked' : ''}}">{{liked ? '❤' : '♡'}}</text>
+      <text class="action-count" wx:if="{{record.likeCount > 0}}">{{record.likeCount}}</text>
+    </view>
+    <view class="action-btn" bindtap="onCommentTap">
+      <text class="action-icon">💬</text>
+      <text class="action-count" wx:if="{{record.commentCount > 0}}">{{record.commentCount}}</text>
+    </view>
+  </view>
+
+  <!-- 评论区 -->
+  <view class="item-comments" wx:if="{{record.comments && record.comments.length > 0}}">
+    <view class="comment-item" wx:for="{{record.comments}}" wx:key="index" wx:for-item="cmt">
+      <text class="comment-nickname">{{cmt.user_nickname}}</text>
+      <text class="comment-text">：{{cmt.content}}</text>
+    </view>
+    <view class="comment-more" wx:if="{{record.commentCount > 2 && !showAllComments}}" bindtap="onViewAllComments">
+      <text>查看全部{{record.commentCount}}条评论</text>
+    </view>
   </view>
 </view>

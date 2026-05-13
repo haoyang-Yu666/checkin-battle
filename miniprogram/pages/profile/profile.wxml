@@ -1,9 +1,14 @@
 <view class="page">
   <!-- 顶部用户卡片 -->
   <view class="profile-header">
-    <image class="profile-avatar" src="{{userInfo.avatarUrl || '/images/default-avatar.png'}}" mode="aspectFill"></image>
+    <view class="avatar-wrap" bindtap="onEditProfile">
+      <image class="profile-avatar" src="{{userInfo.avatarUrl || '/images/default-avatar.png'}}" mode="aspectFill"></image>
+      <view class="avatar-edit-icon">
+        <text class="edit-icon-text">✎</text>
+      </view>
+    </view>
     <text class="profile-name">{{userInfo.nickname || '新用户'}}</text>
-    <view class="coin-display">
+    <view class="coin-display anim-fade-in">
       <text class="coin-icon">🪙</text>
       <text class="coin-num">{{userInfo.coin_balance || 0}}</text>
       <text class="coin-label">自律币</text>
@@ -11,17 +16,19 @@
   </view>
 
   <!-- 战绩统计 -->
-  <view class="card stats-card">
+  <view class="card stats-card anim-fade-in">
     <view class="stats-title">我的战绩</view>
     <view class="stats-grid">
       <view class="stat-item">
         <text class="stat-num">{{userInfo.total_checkins || 0}}</text>
         <text class="stat-label">累计打卡</text>
       </view>
+      <view class="stat-item stat-divider"></view>
       <view class="stat-item">
         <text class="stat-num">{{userInfo.total_success || 0}}</text>
         <text class="stat-label">挑战成功</text>
       </view>
+      <view class="stat-item stat-divider"></view>
       <view class="stat-item">
         <text class="stat-num">{{userInfo.total_coins_won || 0}}</text>
         <text class="stat-label">赢得自律币</text>
@@ -29,11 +36,66 @@
     </view>
   </view>
 
+  <!-- 成就徽章 -->
+  <view class="card anim-fade-in">
+    <view class="section-header">
+      <text class="stats-title">我的徽章</text>
+      <text class="badge-count">{{achievements.length}}/{{totalBadges}}</text>
+    </view>
+    <view class="badge-grid" wx:if="{{achievements.length > 0}}">
+      <view class="badge-item" wx:for="{{allBadges}}" wx:key="key">
+        <view class="badge-icon-wrap {{item.earned ? 'earned' : 'locked'}}">
+          <text class="badge-icon">{{item.icon}}</text>
+        </view>
+        <text class="badge-name {{item.earned ? '' : 'locked-text'}}">{{item.name}}</text>
+      </view>
+    </view>
+    <view class="empty-state" wx:else>
+      <text class="empty-state-icon">🏅</text>
+      <text>完成打卡挑战来获取徽章</text>
+    </view>
+  </view>
+
+  <!-- 打卡日历 -->
+  <view class="card anim-fade-in">
+    <view class="section-header">
+      <text class="stats-title">打卡日历</text>
+      <text class="calendar-year">{{calendarYear}}</text>
+    </view>
+    <view class="calendar-months">
+      <view class="month-row" wx:for="{{calendarData}}" wx:key="month" wx:for-item="monthData">
+        <text class="month-label">{{monthData.month}}月</text>
+        <view class="month-cells">
+          <view class="cal-cell {{cell.checked ? 'checked' : ''}} {{cell.today ? 'today' : ''}}"
+            wx:for="{{monthData.cells}}" wx:key="day" wx:for-item="cell">
+          </view>
+        </view>
+      </view>
+    </view>
+    <view class="calendar-legend">
+      <view class="legend-item">
+        <view class="legend-dot checked"></view>
+        <text>已打卡</text>
+      </view>
+      <view class="legend-item">
+        <view class="legend-dot"></view>
+        <text>未打卡</text>
+      </view>
+    </view>
+  </view>
+
   <!-- 收支明细 -->
   <view class="card">
-    <view class="stats-title">自律币明细</view>
-    <view class="transaction-list" wx:if="{{transactions.length > 0}}">
-      <view class="transaction-item" wx:for="{{transactions}}" wx:key="_id">
+    <view class="section-header">
+      <text class="stats-title">自律币明细</text>
+    </view>
+    <view class="filter-tabs">
+      <view class="filter-tab {{filterType === 'all' ? 'active' : ''}}" bindtap="onFilterTap" data-type="all">全部</view>
+      <view class="filter-tab {{filterType === 'income' ? 'active' : ''}}" bindtap="onFilterTap" data-type="income">收入</view>
+      <view class="filter-tab {{filterType === 'expense' ? 'active' : ''}}" bindtap="onFilterTap" data-type="expense">支出</view>
+    </view>
+    <view class="transaction-list" wx:if="{{filteredTransactions.length > 0}}">
+      <view class="transaction-item" wx:for="{{filteredTransactions}}" wx:key="_id">
         <view class="trans-left">
           <text class="trans-reason">{{item.reason}}</text>
           <text class="trans-time">{{item.createdAt}}</text>
@@ -44,7 +106,31 @@
       </view>
     </view>
     <view class="empty-state" wx:else>
+      <text class="empty-state-icon">📋</text>
       <text>暂无记录</text>
+    </view>
+  </view>
+
+  <!-- 编辑昵称弹窗 -->
+  <view class="modal-mask" wx:if="{{showEditModal}}" bindtap="onCloseEdit">
+    <view class="modal-content anim-scale-in" catchtap="">
+      <view class="modal-title">编辑资料</view>
+
+      <view class="edit-avatar-area" bindtap="onChooseAvatar">
+        <image class="edit-avatar" src="{{editAvatarUrl || userInfo.avatarUrl || '/images/default-avatar.png'}}" mode="aspectFill"></image>
+        <text class="edit-avatar-hint">点击更换头像</text>
+      </view>
+
+      <view class="edit-field">
+        <text class="edit-label">昵称</text>
+        <input class="edit-input" placeholder="输入昵称" maxlength="12"
+          value="{{editNickname}}" bindinput="onNicknameInput" />
+      </view>
+
+      <view class="modal-btns">
+        <button class="btn-cancel" bindtap="onCloseEdit">取消</button>
+        <button class="btn-submit" bindtap="onSaveProfile">保存</button>
+      </view>
     </view>
   </view>
 </view>

@@ -2,6 +2,8 @@ const app = getApp()
 const cloud = require('../../utils/cloud.js')
 const { getToday, daysRemaining, formatDate } = require('../../utils/util.js')
 
+const PAGE_SIZE = 20
+
 Page({
   data: {
     roomId: '',
@@ -14,13 +16,24 @@ Page({
     todayChecked: false,
     membersWithStatus: [],
     records: [],
+    likedRecordIds: [],
+    // pagination
+    recordPage: 0,
+    hasMoreRecords: true,
+    loadingMore: false,
     // 打卡弹窗
     showCheckinModal: false,
-    checkinImage: '',
+    checkinImages: [],   // 本地临时路径数组，最多3张
     checkinText: '',
     // 受邀加入
-    inviteRoomId: ''
+    inviteRoomId: '',
+    // 倒计时
+    countdownText: '',
+    // 奖池动画
+    showCoinAnim: false
   },
+
+  _countdownTimer: null,
 
   onLoad: function (options) {
     if (options.id) {
@@ -39,75 +52,137 @@ Page({
     }
   },
 
+  onUnload: function () {
+    if (this._countdownTimer) {
+      clearInterval(this._countdownTimer)
+      this._countdownTimer = null
+    }
+  },
+
+  // ========== 数据加载 ==========
+
   loadRoom: async function (roomId) {
     try {
-      const db = wx.cloud.database()
-      const roomRes = await db.collection('rooms').doc(roomId).get()
-      const room = roomRes.data
+      const data = await cloud.callFunction('loadRoom', { roomId })
+
+      const {
+        room, records, todayChecked,
+        likedRecordIds, activeCount, daysLeft
+      } = data
 
       const openid = app.globalData.openid
       const isCreator = room.creator_id === openid
       const member = room.members.find(m => m.openid === openid)
       const isEliminated = member && member.status === 'eliminated'
 
-      // 计算状态
       const statusMap = { preparing: '准备中', ongoing: '进行中', finished: '已结束' }
-      const activeMembers = room.members.filter(m => m.status === 'active')
-      let daysLeft = 0
-      if (room.status === 'ongoing' && room.end_date) {
-        daysLeft = daysRemaining(room.end_date)
-      }
 
-      // 获取打卡记录
-      const todayStr = getToday()
-      const recordsRes = await db.collection('records')
-        .where({ room_id: roomId })
-        .orderBy('createdAt', 'desc')
-        .limit(50)
-        .get()
-
-      // 检查今日打卡
-      const todayRecords = recordsRes.data.filter(r => r.date === todayStr)
-      const todayChecked = todayRecords.some(r => r.user_id === openid)
-
-      // 构建成员状态（含今日打卡信息）
+      // 构建成员状态
       const membersWithStatus = room.members.map(m => ({
         ...m,
-        todayChecked: todayRecords.some(r => r.user_id === m.openid)
+        todayChecked: (records || []).some(r => r.user_id === m.openid && r.date === getToday())
       }))
+
+      // 奖池动画
+      const showCoinAnim = room.status === 'ongoing'
 
       this.setData({
         room,
         statusText: statusMap[room.status],
         daysLeft,
-        activeCount: activeMembers.length,
+        activeCount,
         isCreator,
         isEliminated,
         todayChecked,
         membersWithStatus,
-        records: recordsRes.data
+        records: records || [],
+        likedRecordIds: likedRecordIds || [],
+        recordPage: 1,
+        hasMoreRecords: (records || []).length >= PAGE_SIZE,
+        showCoinAnim
       })
+
+      // 倒计时
+      if (room.status === 'ongoing') {
+        this.startCountdown(room)
+      }
     } catch (err) {
       console.error('加载房间失败', err)
-      wx.showToast({ title: '加载失败', icon: 'none' })
     }
   },
+
+  // ========== 分页加载更多记录 ==========
+
+  onLoadMore: async function () {
+    if (this.data.loadingMore || !this.data.hasMoreRecords) return
+
+    this.setData({ loadingMore: true })
+
+    try {
+      const data = await cloud.callFunction('loadRoom', {
+        roomId: this.data.roomId,
+        page: this.data.recordPage + 1,
+        pageSize: PAGE_SIZE
+      })
+
+      const newRecords = data.records || []
+      this.setData({
+        records: this.data.records.concat(newRecords),
+        recordPage: this.data.recordPage + 1,
+        hasMoreRecords: newRecords.length >= PAGE_SIZE,
+        loadingMore: false
+      })
+    } catch (err) {
+      this.setData({ loadingMore: false })
+    }
+  },
+
+  // ========== 倒计时 ==========
+
+  startCountdown: function (room) {
+    if (this._countdownTimer) {
+      clearInterval(this._countdownTimer)
+    }
+
+    const updateCountdown = () => {
+      const now = new Date()
+      const deadline = room.checkin_deadline || '23:59'
+      const [h, m] = deadline.split(':').map(Number)
+      const target = new Date(now)
+      target.setHours(h, m, 0, 0)
+
+      if (target <= now) {
+        this.setData({ countdownText: '今日打卡已截止' })
+        return
+      }
+
+      const diff = target - now
+      const hours = Math.floor(diff / 3600000)
+      const minutes = Math.floor((diff % 3600000) / 60000)
+      const seconds = Math.floor((diff % 60000) / 1000)
+      this.setData({
+        countdownText: `${hours}时${minutes}分${seconds}秒`
+      })
+    }
+
+    updateCountdown()
+    this._countdownTimer = setInterval(updateCountdown, 1000)
+  },
+
+  // ========== 邀请加入 ==========
 
   handleInvite: async function (roomId) {
     const openid = app.globalData.openid
     if (!openid) {
-      // 等待登录完成
       app.userInfoReadyCallback = () => {
         this.handleInvite(roomId)
       }
       return
     }
 
-    // 检查是否已在房间中
     try {
-      const db = wx.cloud.database()
-      const roomRes = await db.collection('rooms').doc(roomId).get()
-      const room = roomRes.data
+      const data = await cloud.callFunction('loadRoom', { roomId })
+      const room = data.room
 
       if (room.members.find(m => m.openid === openid)) {
         this.setData({ roomId })
@@ -136,6 +211,8 @@ Page({
     }
   },
 
+  // ========== 操作 ==========
+
   onStartRoom: async function () {
     try {
       await cloud.callFunction('startRoom', { roomId: this.data.roomId }, { loadingText: '开始中...' })
@@ -149,17 +226,53 @@ Page({
   },
 
   onCloseModal: function () {
-    this.setData({ showCheckinModal: false, checkinImage: '', checkinText: '' })
+    this.setData({ showCheckinModal: false, checkinImages: [], checkinText: '' })
   },
 
-  onChooseImage: function () {
+  // ========== 多图选择 ==========
+
+  onChooseImage: function (e) {
+    const index = e.currentTarget.dataset.index
+    const currentImages = this.data.checkinImages
+    const remaining = 3 - currentImages.length
+
+    if (remaining <= 0) {
+      wx.showToast({ title: '最多上传3张图片', icon: 'none' })
+      return
+    }
+
     wx.chooseMedia({
-      count: 1,
+      count: index !== undefined ? 1 : remaining,
       mediaType: ['image'],
       sourceType: ['album', 'camera'],
       success: (res) => {
-        this.setData({ checkinImage: res.tempFiles[0].tempFilePath })
+        const newPaths = res.tempFiles.map(f => f.tempFilePath)
+        let updated
+        if (typeof index === 'number') {
+          // 替换指定位置
+          updated = [...currentImages]
+          updated[index] = newPaths[0]
+        } else {
+          // 追加
+          updated = currentImages.concat(newPaths).slice(0, 3)
+        }
+        this.setData({ checkinImages: updated })
       }
+    })
+  },
+
+  onRemoveImage: function (e) {
+    const index = e.currentTarget.dataset.index
+    const updated = [...this.data.checkinImages]
+    updated.splice(index, 1)
+    this.setData({ checkinImages: updated })
+  },
+
+  onPreviewCheckinImage: function (e) {
+    const index = e.currentTarget.dataset.index
+    wx.previewImage({
+      current: this.data.checkinImages[index],
+      urls: this.data.checkinImages
     })
   },
 
@@ -167,36 +280,127 @@ Page({
     this.setData({ checkinText: e.detail.value })
   },
 
-  onSubmitCheckin: async function () {
-    const { checkinImage, checkinText, roomId } = this.data
-    if (!checkinImage || !checkinText) return
+  // ========== 提交打卡 ==========
 
-    wx.showLoading({ title: '上传中...' })
+  onSubmitCheckin: async function () {
+    const { checkinImages, checkinText, roomId } = this.data
+    if (checkinImages.length === 0 || !checkinText) return
+
+    wx.showLoading({ title: '上传中...', mask: true })
 
     try {
-      // 上传图片到云存储
-      const cloudPath = `checkin/${roomId}/${app.globalData.openid}_${Date.now()}.jpg`
-      const uploadRes = await wx.cloud.uploadFile({
-        cloudPath,
-        filePath: checkinImage
+      // 逐个上传图片到云存储
+      const uploadTasks = checkinImages.map((filePath, i) => {
+        const cloudPath = `checkin/${roomId}/${app.globalData.openid}_${Date.now()}_${i}.jpg`
+        return wx.cloud.uploadFile({ cloudPath, filePath }).then(res => res.fileID)
       })
+      const imageUrls = await Promise.all(uploadTasks)
 
       // 调用打卡云函数
       await cloud.callFunction('checkin', {
         roomId,
-        imageUrl: uploadRes.fileID,
+        imageUrls,
         content: checkinText
       }, { showLoading: false })
 
       wx.hideLoading()
       wx.showToast({ title: '打卡成功！', icon: 'success' })
-      this.setData({ showCheckinModal: false, checkinImage: '', checkinText: '' })
+      this.setData({ showCheckinModal: false, checkinImages: [], checkinText: '' })
       this.loadRoom(roomId)
     } catch (err) {
       wx.hideLoading()
-      // 错误已处理
     }
   },
+
+  // ========== 点赞 ==========
+
+  onLike: async function (e) {
+    const recordId = e.detail.recordId
+    const currentLiked = this.data.likedRecordIds
+    const isLiked = currentLiked.indexOf(recordId) !== -1
+
+    try {
+      await cloud.callFunction('likeCheckin', { recordId })
+
+      // 更新本地状态
+      const updatedLiked = isLiked
+        ? currentLiked.filter(id => id !== recordId)
+        : currentLiked.concat([recordId])
+
+      const records = this.data.records.map(r => {
+        if (r._id === recordId) {
+          return {
+            ...r,
+            likeCount: Math.max(0, (r.likeCount || 0) + (isLiked ? -1 : 1))
+          }
+        }
+        return r
+      })
+
+      this.setData({
+        likedRecordIds: updatedLiked,
+        records
+      })
+    } catch (err) {}
+  },
+
+  // ========== 评论 ==========
+
+  onComment: function (e) {
+    const recordId = e.detail.recordId
+    wx.showModal({
+      title: '发表评论',
+      editable: true,
+      placeholderText: '说点什么...',
+      success: async (res) => {
+        if (res.confirm && res.content && res.content.trim()) {
+          try {
+            await cloud.callFunction('commentCheckin', {
+              recordId,
+              content: res.content.trim()
+            })
+            wx.showToast({ title: '评论成功', icon: 'success' })
+            // 更新本地评论数
+            const records = this.data.records.map(r => {
+              if (r._id === recordId) {
+                return {
+                  ...r,
+                  commentCount: (r.commentCount || 0) + 1,
+                  comments: (r.comments || []).concat([{
+                    user_nickname: app.globalData.userInfo.nickName || '我',
+                    content: res.content.trim()
+                  }])
+                }
+              }
+              return r
+            })
+            this.setData({ records })
+          } catch (err) {}
+        }
+      }
+    })
+  },
+
+  // ========== 加载评论列表 ==========
+
+  onLoadComments: async function (e) {
+    const recordId = e.detail.recordId
+    try {
+      const data = await cloud.callFunction('commentCheckin', {
+        recordId,
+        action: 'list'
+      })
+      const records = this.data.records.map(r => {
+        if (r._id === recordId) {
+          return { ...r, comments: data.comments || [] }
+        }
+        return r
+      })
+      this.setData({ records })
+    } catch (err) {}
+  },
+
+  // ========== 分享 ==========
 
   onShareAppMessage: function () {
     return {

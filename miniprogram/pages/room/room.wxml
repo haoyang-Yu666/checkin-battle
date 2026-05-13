@@ -7,19 +7,34 @@
         {{statusText}}
       </view>
     </view>
+
+    <!-- 倒计时 -->
+    <view class="countdown-bar" wx:if="{{room.status === 'ongoing' && countdownText}}">
+      <text class="countdown-label">距打卡截止</text>
+      <text class="countdown-value">{{countdownText}}</text>
+    </view>
+
+    <!-- 奖池动画 -->
     <view class="header-stats">
       <view class="stat">
-        <text class="stat-value">{{daysLeft}}</text>
+        <text class="stat-value {{showCoinAnim ? 'anim-coin' : ''}}">{{daysLeft}}</text>
         <text class="stat-label">剩余天数</text>
       </view>
+      <view class="stat-divider"></view>
       <view class="stat">
-        <text class="stat-value">{{room.prize_pool}}</text>
+        <text class="stat-value {{showCoinAnim ? 'anim-coin' : ''}}">{{room.prize_pool || 0}}</text>
         <text class="stat-label">奖池(自律币)</text>
       </view>
+      <view class="stat-divider"></view>
       <view class="stat">
         <text class="stat-value">{{activeCount}}</text>
         <text class="stat-label">幸存人数</text>
       </view>
+    </view>
+
+    <!-- 进度条 -->
+    <view class="progress-bar" wx:if="{{room.status === 'ongoing'}}">
+      <view class="progress-fill fill-success" style="width: {{room.totalDays ? ((room.totalDays - daysLeft) / room.totalDays * 100) : 0}}%"></view>
     </view>
   </view>
 
@@ -34,11 +49,26 @@
     <view class="section-title">打卡动态</view>
 
     <block wx:for="{{records}}" wx:key="_id">
-      <checkin-item record="{{item}}"></checkin-item>
+      <checkin-item
+        record="{{item}}"
+        liked="{{likedRecordIds.indexOf(item._id) !== -1}}"
+        bind:onLike="onLike"
+        bind:onComment="onComment"
+        bind:onLoadComments="onLoadComments"
+      ></checkin-item>
     </block>
 
+    <!-- 加载更多 -->
+    <view class="load-more" wx:if="{{hasMoreRecords && records.length > 0}}">
+      <text class="load-more-btn" bindtap="onLoadMore">
+        {{loadingMore ? '加载中...' : '加载更多'}}
+      </text>
+    </view>
+
     <view class="empty-state" wx:if="{{records.length === 0}}">
+      <text class="empty-state-icon">📋</text>
       <text>暂无打卡记录</text>
+      <text class="empty-hint">成为第一个打卡的人吧</text>
     </view>
   </view>
 
@@ -57,7 +87,7 @@
     <block wx:elif="{{room.status === 'ongoing'}}">
       <block wx:if="{{!isEliminated}}">
         <button class="btn-success" wx:if="{{!todayChecked}}" bindtap="onCheckin">立即打卡</button>
-        <button class="btn-disabled" wx:else>今日已打卡 ✓</button>
+        <button class="btn-disabled" wx:else>今日已打卡</button>
       </block>
       <button class="btn-disabled" wx:else>已被淘汰</button>
     </block>
@@ -69,17 +99,25 @@
   </view>
 
   <!-- 打卡弹窗 -->
-  <view class="modal-mask" wx:if="{{showCheckinModal}}" bindtap="onCloseModal">
-    <view class="modal-content" catchtap="">
+  <view class="modal-mask {{showCheckinModal ? 'modal-mask-show' : ''}}" wx:if="{{showCheckinModal}}" bindtap="onCloseModal">
+    <view class="modal-content anim-scale-in" catchtap="">
       <view class="modal-title">提交打卡</view>
 
-      <!-- 图片预览/选择 -->
-      <view class="modal-image-area" bindtap="onChooseImage">
-        <image wx:if="{{checkinImage}}" class="preview-image" src="{{checkinImage}}" mode="aspectFill"></image>
-        <view wx:else class="image-placeholder">
-          <text class="placeholder-icon">+</text>
-          <text class="placeholder-text">拍照/选择图片</text>
+      <!-- 多图网格 -->
+      <view class="modal-image-grid">
+        <view class="image-slot" wx:for="{{checkinImages}}" wx:key="*this" wx:for-index="idx">
+          <image class="slot-image" src="{{item}}" mode="aspectFill" bindtap="onPreviewCheckinImage" data-index="{{idx}}"></image>
+          <view class="slot-remove" catchtap="onRemoveImage" data-index="{{idx}}">
+            <text class="remove-icon">×</text>
+          </view>
         </view>
+        <view class="image-slot image-slot-add" wx:if="{{checkinImages.length < 3}}" bindtap="onChooseImage">
+          <text class="slot-add-icon">+</text>
+          <text class="slot-add-text">添加图片</text>
+        </view>
+      </view>
+      <view class="image-count-hint">
+        <text>{{checkinImages.length}}/3 张图片</text>
       </view>
 
       <!-- 文字输入 -->
@@ -89,7 +127,7 @@
       <view class="modal-btns">
         <button class="btn-cancel" bindtap="onCloseModal">取消</button>
         <button class="btn-submit" bindtap="onSubmitCheckin"
-          disabled="{{!checkinImage || !checkinText}}">提交打卡</button>
+          disabled="{{checkinImages.length === 0 || !checkinText}}">提交打卡</button>
       </view>
     </view>
   </view>

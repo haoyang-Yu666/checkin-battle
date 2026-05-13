@@ -1,0 +1,9 @@
+{
+  "name": "commentCheckin",
+  "version": "1.0.0",
+  "description": "评论打卡记录",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

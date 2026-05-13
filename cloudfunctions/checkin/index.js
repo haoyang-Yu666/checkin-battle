@@ -4,14 +4,13 @@ const db = cloud.database()
 
 exports.main = async (event, context) => {
   const { OPENID } = cloud.getWXContext()
-  const { roomId, imageUrl, content } = event
+  const { roomId, imageUrls, content } = event
 
-  if (!roomId || !imageUrl || !content) {
+  if (!roomId || !imageUrls || !imageUrls.length || !content) {
     return { code: -1, msg: '请填写打卡内容并上传图片' }
   }
 
   try {
-    // 获取房间信息
     const roomRes = await db.collection('rooms').doc(roomId).get()
     const room = roomRes.data
 
@@ -19,51 +18,38 @@ exports.main = async (event, context) => {
       return { code: -1, msg: '房间未在进行中' }
     }
 
-    // 检查是否是成员
     const member = room.members.find(m => m.openid === OPENID)
-    if (!member) {
-      return { code: -1, msg: '你不是该房间成员' }
-    }
+    if (!member) return { code: -1, msg: '你不是该房间成员' }
+    if (member.status === 'eliminated') return { code: -1, msg: '你已被淘汰，无法打卡' }
 
-    if (member.status === 'eliminated') {
-      return { code: -1, msg: '你已被淘汰，无法打卡' }
-    }
-
-    // 今日日期
     const today = new Date()
     const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`
 
-    // 检查今日是否已打卡
     const existRes = await db.collection('records').where({
-      room_id: roomId,
-      user_id: OPENID,
-      date: todayStr
+      room_id: roomId, user_id: OPENID, date: todayStr
     }).count()
 
-    if (existRes.total > 0) {
-      return { code: -1, msg: '今日已打卡' }
-    }
+    if (existRes.total > 0) return { code: -1, msg: '今日已打卡' }
 
-    // 写入打卡记录
+    // 写入打卡记录（使用 image_urls 数组）
     await db.collection('records').add({
       data: {
         room_id: roomId,
         user_id: OPENID,
         user_nickname: member.nickname,
         user_avatarUrl: member.avatarUrl,
-        image_url: imageUrl,
+        image_urls: imageUrls,
+        image_url: imageUrls[0] || '',
         content,
         date: todayStr,
         createdAt: db.serverDate()
       }
     })
 
-    // 更新用户累计打卡次数
     await db.collection('users').where({ openid: OPENID }).update({
       data: { total_checkins: db.command.inc(1) }
     })
 
-    // 打卡奖励：+2 自律币
     const reward = 2
     await db.collection('users').where({ openid: OPENID }).update({
       data: { coin_balance: db.command.inc(reward) }
@@ -79,6 +65,12 @@ exports.main = async (event, context) => {
         createdAt: db.serverDate()
       }
     })
+
+    // 触发成就检查（异步，不阻塞返回）
+    cloud.callFunction({
+      name: 'updateAchievements',
+      data: { trigger: 'checkin' }
+    }).catch(() => {})
 
     return { code: 0, msg: '打卡成功！', data: { reward } }
   } catch (err) {

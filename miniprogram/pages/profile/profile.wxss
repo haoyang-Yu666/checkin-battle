@@ -1,14 +1,20 @@
 .page {
   min-height: 100vh;
-  background: #f5f5f5;
+  background: var(--color-bg);
+  padding-bottom: 40rpx;
 }
 
+/* 头部 */
 .profile-header {
-  background: linear-gradient(135deg, #4A90D9 0%, #357ABD 100%);
+  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%);
   display: flex;
   flex-direction: column;
   align-items: center;
   padding: 60rpx 30rpx 50rpx;
+}
+
+.avatar-wrap {
+  position: relative;
 }
 
 .profile-avatar {
@@ -17,6 +23,25 @@
   border-radius: 50%;
   border: 6rpx solid rgba(255, 255, 255, 0.4);
   background: #ddd;
+}
+
+.avatar-edit-icon {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 44rpx;
+  height: 44rpx;
+  background: #fff;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.15);
+}
+
+.edit-icon-text {
+  font-size: 24rpx;
+  color: var(--color-primary);
 }
 
 .profile-name {
@@ -40,15 +65,25 @@
 }
 
 .coin-num {
-  color: #FFD700;
-  font-size: 32rpx;
+  color: var(--color-gold);
+  font-size: 34rpx;
   font-weight: 700;
   margin: 0 8rpx;
+  animation: coinDrop 0.5s ease-out;
 }
 
 .coin-label {
   color: rgba(255, 255, 255, 0.8);
   font-size: 24rpx;
+}
+
+/* 卡片 */
+.card {
+  background: var(--color-card);
+  border-radius: var(--radius-md);
+  padding: 30rpx;
+  margin: 20rpx 30rpx;
+  box-shadow: var(--shadow);
 }
 
 .stats-card {
@@ -58,39 +93,195 @@
 .stats-title {
   font-size: 30rpx;
   font-weight: 600;
-  color: #333;
+  color: var(--color-text);
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
   margin-bottom: 24rpx;
 }
 
+/* 战绩 */
 .stats-grid {
   display: flex;
   justify-content: space-around;
+  align-items: center;
 }
 
 .stat-item {
   text-align: center;
+  flex: 1;
+}
+
+.stat-divider {
+  flex: 0 0 auto;
+  width: 1rpx;
+  height: 60rpx;
+  background: var(--color-border);
 }
 
 .stat-num {
   display: block;
-  font-size: 40rpx;
+  font-size: 44rpx;
   font-weight: 700;
-  color: #4A90D9;
+  color: var(--color-primary);
 }
 
 .stat-label {
   display: block;
   font-size: 24rpx;
-  color: #999;
+  color: var(--color-text-secondary);
   margin-top: 6rpx;
 }
 
-.card {
-  background: #fff;
+/* 徽章 */
+.badge-count {
+  font-size: 24rpx;
+  color: var(--color-text-secondary);
+}
+
+.badge-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24rpx;
+}
+
+.badge-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 120rpx;
+}
+
+.badge-icon-wrap {
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 8rpx;
+}
+
+.badge-icon-wrap.earned {
+  background: var(--color-primary-light);
+}
+
+.badge-icon-wrap.locked {
+  background: #F5F5F5;
+}
+
+.badge-icon {
+  font-size: 40rpx;
+}
+
+.badge-icon-wrap.locked .badge-icon {
+  filter: grayscale(1);
+  opacity: 0.4;
+}
+
+.badge-name {
+  font-size: 20rpx;
+  color: var(--color-text);
+  text-align: center;
+}
+
+.badge-name.locked-text {
+  color: var(--color-text-hint);
+}
+
+/* 打卡日历 */
+.calendar-year {
+  font-size: 24rpx;
+  color: var(--color-text-secondary);
+}
+
+.calendar-months {
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+}
+
+.month-row {
+  display: flex;
+  align-items: center;
+}
+
+.month-label {
+  width: 60rpx;
+  font-size: 20rpx;
+  color: var(--color-text-secondary);
+  flex-shrink: 0;
+}
+
+.month-cells {
+  display: flex;
+  gap: 3rpx;
+  flex: 1;
+}
+
+.cal-cell {
+  width: 12rpx;
+  height: 12rpx;
+  border-radius: 3rpx;
+  background: #EBEDF0;
+}
+
+.cal-cell.checked {
+  background: var(--color-success);
+}
+
+.cal-cell.today {
+  border: 2rpx solid var(--color-primary);
+}
+
+.calendar-legend {
+  display: flex;
+  gap: 30rpx;
+  margin-top: 20rpx;
+  justify-content: flex-end;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  font-size: 20rpx;
+  color: var(--color-text-secondary);
+}
+
+.legend-dot {
+  width: 12rpx;
+  height: 12rpx;
+  border-radius: 3rpx;
+  background: #EBEDF0;
+}
+
+.legend-dot.checked {
+  background: var(--color-success);
+}
+
+/* 收支明细 */
+.filter-tabs {
+  display: flex;
+  gap: 16rpx;
+  margin-bottom: 20rpx;
+}
+
+.filter-tab {
+  padding: 8rpx 24rpx;
   border-radius: 20rpx;
-  padding: 30rpx;
-  margin: 20rpx 30rpx;
-  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.06);
+  font-size: 24rpx;
+  background: #F5F5F5;
+  color: var(--color-text-secondary);
+}
+
+.filter-tab.active {
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+  font-weight: 600;
 }
 
 .transaction-list {
@@ -103,7 +294,7 @@
   justify-content: space-between;
   align-items: center;
   padding: 20rpx 0;
-  border-bottom: 1rpx solid #f0f0f0;
+  border-bottom: 1rpx solid var(--color-border);
 }
 
 .transaction-item:last-child {
@@ -117,12 +308,12 @@
 
 .trans-reason {
   font-size: 28rpx;
-  color: #333;
+  color: var(--color-text);
 }
 
 .trans-time {
   font-size: 22rpx;
-  color: #bbb;
+  color: var(--color-text-hint);
   margin-top: 4rpx;
 }
 
@@ -132,9 +323,106 @@
 }
 
 .trans-amount.income {
-  color: #27AE60;
+  color: var(--color-success-dark);
 }
 
 .trans-amount.expense {
-  color: #EE5A24;
+  color: var(--color-danger);
 }
+
+/* 编辑弹窗 */
+.modal-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.modal-content {
+  width: 85%;
+  background: #fff;
+  border-radius: 28rpx;
+  padding: 40rpx;
+}
+
+.modal-title {
+  font-size: 34rpx;
+  font-weight: 600;
+  text-align: center;
+  margin-bottom: 30rpx;
+}
+
+.edit-avatar-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 30rpx;
+}
+
+.edit-avatar {
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: 50%;
+  background: #eee;
+  border: 4rpx solid var(--color-primary-light);
+}
+
+.edit-avatar-hint {
+  font-size: 22rpx;
+  color: var(--color-text-secondary);
+  margin-top: 10rpx;
+}
+
+.edit-field {
+  margin-bottom: 30rpx;
+}
+
+.edit-label {
+  font-size: 26rpx;
+  color: var(--color-text-secondary);
+  display: block;
+  margin-bottom: 8rpx;
+}
+
+.edit-input {
+  background: #F8F8F8;
+  border-radius: 12rpx;
+  padding: 20rpx 24rpx;
+  font-size: 28rpx;
+}
+
+.modal-btns {
+  display: flex;
+  gap: 20rpx;
+}
+
+.btn-cancel {
+  flex: 1;
+  background: #F0F0F0;
+  color: #666;
+  border-radius: 50rpx;
+  font-size: 28rpx;
+  padding: 20rpx 0;
+  border: none;
+}
+
+.btn-cancel::after { border: none; }
+
+.btn-submit {
+  flex: 1;
+  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%);
+  color: #fff;
+  border-radius: 50rpx;
+  font-size: 28rpx;
+  font-weight: 600;
+  padding: 20rpx 0;
+  border: none;
+}
+
+.btn-submit::after { border: none; }

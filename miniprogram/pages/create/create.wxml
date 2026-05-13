@@ -1,4 +1,24 @@
 <view class="page">
+
+  <!-- ========== 选择模板 ========== -->
+  <view class="section-header">
+    <text class="section-title">选择模板</text>
+    <text class="section-subtitle">快速填入预设方案</text>
+  </view>
+  <scroll-view class="template-scroll" scroll-x enhanced show-scrollbar="{{false}}">
+    <view class="template-list">
+      <view class="template-card {{selectedTemplate === index ? 'active' : ''}}"
+        wx:for="{{templates}}" wx:key="title"
+        bindtap="onTemplateTap" data-index="{{index}}">
+        <text class="template-icon">{{item.icon}}</text>
+        <text class="template-title">{{item.title}}</text>
+        <text class="template-info">{{item.duration}}天 / {{item.deadline}}前</text>
+        <text class="template-bet">{{item.bet}} 自律币</text>
+      </view>
+    </view>
+  </scroll-view>
+
+  <!-- ========== 表单 ========== -->
   <view class="form-card">
     <!-- 主题 -->
     <view class="form-item">
@@ -51,11 +71,72 @@
         value="{{betCoin}}" bindinput="onCoinInput" />
     </view>
 
+    <!-- 最大人数 -->
+    <view class="form-item">
+      <text class="form-label">最大人数</text>
+      <picker mode="selector" range="{{memberRange}}" value="{{memberIndex}}"
+        bindchange="onMemberChange">
+        <view class="picker-value">
+          {{memberRange[memberIndex]}} 人
+          <text class="picker-arrow">></text>
+        </view>
+      </picker>
+    </view>
+
+    <!-- 满员自动开始 -->
+    <view class="form-item switch-row">
+      <view class="switch-label-group">
+        <text class="form-label" style="margin-bottom:0">满员自动开始</text>
+        <text class="switch-hint">人数达到上限后自动开始打卡</text>
+      </view>
+      <switch class="auto-start-switch" checked="{{autoStart}}" color="var(--color-primary)"
+        bindchange="onAutoStartChange" />
+    </view>
+
     <!-- 余额提示 -->
     <view class="balance-tip">
       当前余额：<text class="balance-num">{{coinBalance}}</text> 自律币
     </view>
   </view>
+
+  <!-- ========== 实时预览卡片 ========== -->
+  <view class="section-header">
+    <text class="section-title">房间预览</text>
+    <text class="section-subtitle">其他用户看到的卡片</text>
+  </view>
+  <view class="preview-card anim-fade-in">
+    <view class="preview-header">
+      <view class="preview-title-row">
+        <text class="preview-emoji">{{previewEmoji}}</text>
+        <text class="preview-title">{{title || '未填写主题'}}</text>
+      </view>
+      <view class="preview-badge preparing">准备中</view>
+    </view>
+    <view class="preview-meta">
+      <view class="preview-meta-item">
+        <text class="meta-icon">duration</text>
+        <text class="meta-text">{{durations[durationIndex].value}}天</text>
+      </view>
+      <view class="preview-meta-item">
+        <text class="meta-icon">time</text>
+        <text class="meta-text">每日 {{deadlineTime}} 前</text>
+      </view>
+      <view class="preview-meta-item">
+        <text class="meta-icon">coin</text>
+        <text class="meta-text">{{betCoin || 0}} 自律币</text>
+      </view>
+      <view class="preview-meta-item">
+        <text class="meta-icon">people</text>
+        <text class="meta-text">0/{{memberRange[memberIndex]}}人</text>
+      </view>
+    </view>
+    <view class="preview-footer" wx:if="{{autoStart}}">
+      <text class="preview-auto-tag">满员自动开始</text>
+    </view>
+  </view>
+
+  <!-- 底部占位 -->
+  <view class="bottom-spacer"></view>
 
   <!-- 提交按钮 -->
   <view class="submit-area">

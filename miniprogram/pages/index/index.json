@@ -3,5 +3,8 @@
     "room-card": "/components/room-card/room-card"
   },
   "enablePullDownRefresh": true,
-  "navigationBarTitleText": "对赌自律室"
+  "backgroundTextStyle": "dark",
+  "navigationBarTitleText": "对赌自律室",
+  "navigationBarBackgroundColor": "#4A90D9",
+  "navigationBarTextStyle": "white"
 }

@@ -1,0 +1,9 @@
+{
+  "name": "loadRoom",
+  "version": "1.0.0",
+  "description": "加载房间详情+记录+点赞+今日状态",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

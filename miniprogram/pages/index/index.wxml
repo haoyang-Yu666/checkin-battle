@@ -1,40 +1,98 @@
 <view class="page">
-  <!-- 顶部用户信息栏 -->
+
+  <!-- 顶部用户信息栏 - 渐变背景 -->
   <view class="header">
-    <view class="user-info">
-      <image class="avatar" src="{{userInfo.avatarUrl || '/images/default-avatar.png'}}" mode="aspectFill"></image>
-      <view class="user-detail">
-        <text class="nickname">{{userInfo.nickname || '新用户'}}</text>
-        <view class="coin-row">
-          <text class="coin-icon">🪙</text>
-          <text class="coin-balance">{{userInfo.coin_balance || 0}} 自律币</text>
+    <view class="header-bg"></view>
+    <view class="header-content">
+      <view class="user-info">
+        <image class="avatar" src="{{userInfo.avatarUrl || '/images/default-avatar.png'}}" mode="aspectFill"></image>
+        <view class="user-detail">
+          <text class="nickname">{{userInfo.nickname || '新用户'}}</text>
+          <view class="coin-row">
+            <text class="coin-icon">🪙</text>
+            <text class="coin-balance {{coinAnimating ? 'coin-animate' : ''}}">{{userInfo.coin_balance || 0}}</text>
+            <text class="coin-unit">自律币</text>
+          </view>
+        </view>
+      </view>
+      <view class="header-actions">
+        <view class="sign-in-btn {{signedIn ? 'signed' : ''}}" bindtap="onSignIn">
+          <view class="sign-in-badge" wx:if="{{!signedIn}}">+5</view>
+          <text>{{signedIn ? '已签到 ✓' : '签到'}}</text>
         </view>
       </view>
     </view>
-    <view class="sign-in-btn {{signedIn ? 'signed' : ''}}" bindtap="onSignIn">
-      <text>{{signedIn ? '已签到 ✓' : '签到 +5'}}</text>
-    </view>
   </view>
 
-  <!-- 创建打卡局按钮 -->
-  <view class="create-section" bindtap="onCreateRoom">
-    <view class="create-btn">
-      <text class="create-icon">+</text>
-      <text class="create-text">创建打卡局</text>
-    </view>
+  <!-- 快捷操作横滑区 -->
+  <view class="quick-actions">
+    <scroll-view class="quick-scroll" scroll-x enhanced show-scrollbar="{{false}}">
+      <view class="quick-list">
+        <view class="quick-item" bindtap="onCreateRoom">
+          <view class="quick-icon-wrap quick-icon-create">
+            <text class="quick-icon-text">+</text>
+          </view>
+          <text class="quick-label">创建房间</text>
+        </view>
+        <view class="quick-item" bindtap="onJoinRoom">
+          <view class="quick-icon-wrap quick-icon-join">
+            <text class="quick-icon-emoji">🔍</text>
+          </view>
+          <text class="quick-label">加入房间</text>
+        </view>
+        <view class="quick-item" bindtap="onViewRank">
+          <view class="quick-icon-wrap quick-icon-rank">
+            <text class="quick-icon-emoji">🏆</text>
+          </view>
+          <text class="quick-label">排行榜</text>
+        </view>
+        <view class="quick-item" bindtap="onViewHistory">
+          <view class="quick-icon-wrap quick-icon-history">
+            <text class="quick-icon-emoji">📊</text>
+          </view>
+          <text class="quick-label">我的记录</text>
+        </view>
+      </view>
+    </scroll-view>
   </view>
 
   <!-- 房间列表 -->
   <view class="room-list">
-    <view class="section-title" wx:if="{{rooms.length > 0}}">我的打卡局</view>
+    <view class="section-header" wx:if="{{rooms.length > 0 || !loaded}}">
+      <text class="section-title">我的打卡局</text>
+      <text class="section-count" wx:if="{{rooms.length > 0}}">共 {{rooms.length}} 个</text>
+    </view>
 
-    <block wx:for="{{rooms}}" wx:key="_id">
-      <room-card room="{{item}}" bindtap="onRoomTap" data-id="{{item._id}}"></room-card>
+    <!-- 骨架屏: 加载中显示3张 -->
+    <block wx:if="{{!loaded}}">
+      <view class="skeleton-card" wx:for="{{[1,2,3]}}" wx:key="*this">
+        <view class="skeleton-row">
+          <view class="skeleton skeleton-title"></view>
+          <view class="skeleton skeleton-tag"></view>
+        </view>
+        <view class="skeleton skeleton-text"></view>
+        <view class="skeleton skeleton-text skeleton-text-short"></view>
+        <view class="skeleton-progress"></view>
+      </view>
     </block>
 
-    <view class="empty-state" wx:if="{{rooms.length === 0 && loaded}}">
+    <!-- 房间卡片 -->
+    <block wx:if="{{loaded}}">
+      <block wx:for="{{rooms}}" wx:key="_id">
+        <room-card room="{{item}}" todayChecked="{{item._todayChecked}}" bindtap="onRoomTap" data-id="{{item._id}}"></room-card>
+      </block>
+    </block>
+
+    <!-- 空状态 -->
+    <view class="empty-state" wx:if="{{loaded && rooms.length === 0}}">
+      <view class="empty-icon-wrap">
+        <text class="empty-state-icon">📋</text>
+      </view>
       <text>还没有参与任何打卡局</text>
-      <text class="empty-hint">点击上方按钮创建一个吧</text>
+      <text class="empty-hint">点击「创建房间」开始你的自律之旅</text>
+      <view class="empty-action" bindtap="onCreateRoom">
+        <text class="empty-action-text">立即创建</text>
+      </view>
     </view>
   </view>
 </view>
