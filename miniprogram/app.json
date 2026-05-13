@@ -3,10 +3,15 @@
     "pages/index/index",
     "pages/room/room",
     "pages/create/create",
-    "pages/profile/profile"
+    "pages/profile/profile",
+    "pages/join/join",
+    "pages/rank/rank",
+    "pages/history/history",
+    "pages/chat/chat",
+    "pages/guide/guide"
   ],
   "window": {
-    "backgroundColor": "#F6F6F6",
+    "backgroundColor": "#F0F2F5",
     "backgroundTextStyle": "light",
     "navigationBarBackgroundColor": "#4A90D9",
     "navigationBarTitleText": "对赌自律室",
@@ -23,6 +28,12 @@
         "text": "首页",
         "iconPath": "images/home.png",
         "selectedIconPath": "images/home-active.png"
+      },
+      {
+        "pagePath": "pages/rank/rank",
+        "text": "排行榜",
+        "iconPath": "images/rank.png",
+        "selectedIconPath": "images/rank-active.png"
       },
       {
         "pagePath": "pages/profile/profile",

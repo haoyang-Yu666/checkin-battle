@@ -86,6 +86,89 @@
   box-shadow: var(--shadow);
 }
 
+/* 等级卡片 */
+.level-card {
+  background: linear-gradient(135deg, var(--color-primary), var(--color-primary-dark));
+  margin: -20rpx 30rpx 20rpx;
+  padding: 24rpx 30rpx;
+  border-radius: var(--radius-md);
+  color: #fff;
+}
+
+.level-info {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  margin-bottom: 16rpx;
+}
+
+.level-badge {
+  background: var(--color-gold);
+  color: #8B6914;
+  font-size: 24rpx;
+  font-weight: 700;
+  padding: 4rpx 16rpx;
+  border-radius: 16rpx;
+}
+
+.level-name {
+  font-size: 28rpx;
+  font-weight: 600;
+}
+
+.exp-bar-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.exp-bar {
+  flex: 1;
+  height: 10rpx;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 5rpx;
+  overflow: hidden;
+}
+
+.exp-fill {
+  height: 100%;
+  background: var(--color-gold);
+  border-radius: 5rpx;
+  transition: width 0.6s ease;
+}
+
+.exp-text {
+  font-size: 20rpx;
+  color: rgba(255, 255, 255, 0.7);
+  flex-shrink: 0;
+}
+
+/* 快捷入口 */
+.profile-shortcuts {
+  display: flex;
+  gap: 20rpx;
+  margin-top: 24rpx;
+  padding-top: 20rpx;
+  border-top: 1rpx solid var(--color-border);
+}
+
+.shortcut-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8rpx;
+  padding: 16rpx;
+  background: var(--color-bg);
+  border-radius: var(--radius-sm);
+  font-size: 26rpx;
+  color: var(--color-text-secondary);
+}
+
+.shortcut-btn:active { opacity: 0.7; }
+
+.shortcut-icon { font-size: 30rpx; }
+
 .stats-card {
   margin-top: -30rpx;
 }

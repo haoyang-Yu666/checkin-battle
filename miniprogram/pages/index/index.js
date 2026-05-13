@@ -95,11 +95,15 @@ Page({
   },
 
   onViewRank: function () {
-    wx.navigateTo({ url: '/pages/rank/rank' })
+    wx.switchTab({ url: '/pages/rank/rank' })
   },
 
   onViewHistory: function () {
     wx.navigateTo({ url: '/pages/history/history' })
+  },
+
+  onViewRank: function () {
+    wx.switchTab({ url: '/pages/rank/rank' })
   },
 
   onRoomTap: function (e) {

@@ -1,0 +1,32 @@
+<view class="page">
+  <!-- 消息列表 -->
+  <scroll-view class="message-list" scroll-y scroll-into-view="{{scrollToId}}">
+    <view class="message-item {{item.user_id === openid ? 'message-self' : ''}}"
+      wx:for="{{messages}}" wx:key="index" id="msg-{{index}}">
+      <image class="msg-avatar"
+        src="{{item.user_avatarUrl || '/images/default-avatar.png'}}" />
+      <view class="msg-body">
+        <text class="msg-name">{{item.user_nickname}}</text>
+        <view class="msg-bubble">
+          <text>{{item.content}}</text>
+        </view>
+        <text class="msg-time">{{item.createdAt}}</text>
+      </view>
+    </view>
+
+    <view class="empty-state" wx:if="{{messages.length === 0}}">
+      <text class="empty-state-icon">💬</text>
+      <text>还没有人说话</text>
+      <text class="empty-hint">快来打个招呼吧</text>
+    </view>
+  </scroll-view>
+
+  <!-- 底部输入栏 -->
+  <view class="input-bar">
+    <input class="msg-input" placeholder="说点什么..." value="{{inputText}}"
+      bindinput="onInputChange" bindconfirm="onSend" confirm-type="send" />
+    <view class="send-btn {{inputText.trim() ? '' : 'send-btn-disabled'}}" bindtap="onSend">
+      发送
+    </view>
+  </view>
+</view>

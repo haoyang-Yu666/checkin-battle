@@ -120,10 +120,37 @@ exports.main = async (event, context) => {
           }
           await db.collection('achievements').add({ data: doc })
           newBadges.push(doc)
+          // 获得徽章 +30 经验
+          await db.collection('users').where({ openid: OPENID }).update({
+            data: { exp: _.inc(30) }
+          })
         }
       } catch (e) {
         console.error(`检查徽章 ${badge.key} 失败:`, e)
       }
+    }
+
+    // 更新等级
+    const LEVELS = [
+      { level: 1, exp: 0 }, { level: 2, exp: 100 },
+      { level: 3, exp: 300 }, { level: 4, exp: 600 },
+      { level: 5, exp: 1000 }, { level: 6, exp: 1500 },
+      { level: 7, exp: 2500 }
+    ]
+    const updatedUserRes = await db.collection('users').where({ openid: OPENID }).get()
+    const updatedUser = updatedUserRes.data[0]
+    const currentExp = updatedUser.exp || 0
+    let newLevel = 1
+    for (let i = LEVELS.length - 1; i >= 0; i--) {
+      if (currentExp >= LEVELS[i].exp) {
+        newLevel = LEVELS[i].level
+        break
+      }
+    }
+    if (newLevel !== (updatedUser.level || 1)) {
+      await db.collection('users').where({ openid: OPENID }).update({
+        data: { level: newLevel }
+      })
     }
 
     return {

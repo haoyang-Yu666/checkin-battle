@@ -21,10 +21,12 @@ exports.main = async (event, context) => {
 
     // 更新签到状态和余额
     const reward = 5
+    const expReward = 2
     await db.collection('users').doc(user._id).update({
       data: {
         lastSignInDate: todayStr,
-        coin_balance: db.command.inc(reward)
+        coin_balance: db.command.inc(reward),
+        exp: db.command.inc(expReward)
       }
     })
 

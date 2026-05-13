@@ -1,0 +1,9 @@
+{
+  "name": "reportCheckin",
+  "version": "1.0.0",
+  "description": "举报打卡与投票裁决",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

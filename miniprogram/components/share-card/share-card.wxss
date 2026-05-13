@@ -1,0 +1,27 @@
+.share-card-wrap {
+  padding: 20rpx 0;
+}
+
+.share-canvas {
+  width: 600rpx;
+  height: 900rpx;
+  position: fixed;
+  left: -9999rpx;
+}
+
+.share-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8rpx;
+  padding: 16rpx 32rpx;
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+  border-radius: 40rpx;
+  font-size: 26rpx;
+  font-weight: 600;
+}
+
+.share-btn:active { opacity: 0.7; }
+
+.share-icon { font-size: 30rpx; }

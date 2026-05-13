@@ -1,0 +1,50 @@
+<view class="page">
+  <!-- Tab切换 -->
+  <view class="tabs">
+    <view class="tab {{activeTab === index ? 'tab-active' : ''}}" wx:for="{{tabs}}" wx:key="*this"
+      bindtap="onTabChange" data-index="{{index}}">
+      {{item}}
+    </view>
+  </view>
+
+  <!-- 我的排名 -->
+  <view class="my-rank anim-fade-in" wx:if="{{myRank}}">
+    <text class="my-rank-label">我的排名</text>
+    <text class="my-rank-value">第 {{myRank}} 名</text>
+  </view>
+
+  <!-- 排行列表 -->
+  <view class="rank-list">
+    <view class="rank-item {{item.rank <= 3 ? 'rank-top' : ''}}" wx:for="{{list}}" wx:key="_id">
+      <view class="rank-badge">
+        <text wx:if="{{item.rank === 1}}">🥇</text>
+        <text wx:elif="{{item.rank === 2}}">🥈</text>
+        <text wx:elif="{{item.rank === 3}}">🥉</text>
+        <text wx:else class="rank-num">{{item.rank}}</text>
+      </view>
+      <image class="rank-avatar" src="{{item.avatarUrl || '/images/default-avatar.png'}}" mode="aspectFill" />
+      <view class="rank-info">
+        <text class="rank-name">{{item.nickname || '未知用户'}}</text>
+        <text class="rank-level" wx:if="{{item.level}}">Lv{{item.level}}</text>
+      </view>
+      <view class="rank-score">
+        <text wx:if="{{activeTab === 0}}">{{item.total_checkins || 0}}次</text>
+        <text wx:elif="{{activeTab === 1}}">{{item.streak_days || 0}}天</text>
+        <text wx:elif="{{activeTab === 2}}">{{item.coin_balance || 0}}币</text>
+        <text wx:else>{{item.count || 0}}次</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 空状态 -->
+  <view class="empty-state" wx:if="{{loaded && list.length === 0}}">
+    <text class="empty-state-icon">🏆</text>
+    <text>暂无排行数据</text>
+    <text class="empty-hint">快去打卡上榜吧</text>
+  </view>
+
+  <!-- 加载中 -->
+  <view class="loading-state" wx:if="{{loading}}">
+    <text>加载中...</text>
+  </view>
+</view>

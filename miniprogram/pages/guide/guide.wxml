@@ -1,0 +1,19 @@
+<view class="guide-page">
+  <view class="guide-skip" bindtap="onSkip">跳过</view>
+
+  <view class="guide-content anim-fade-in">
+    <text class="guide-icon">{{steps[current].icon}}</text>
+    <text class="guide-title">{{steps[current].title}}</text>
+    <text class="guide-desc">{{steps[current].desc}}</text>
+  </view>
+
+  <!-- 圆点指示器 -->
+  <view class="guide-dots">
+    <view class="dot {{current === index ? 'dot-active' : ''}}" wx:for="{{steps}}" wx:key="index"
+      bindtap="onDotTap" data-index="{{index}}"></view>
+  </view>
+
+  <button class="guide-btn" bindtap="onNext">
+    {{current < steps.length - 1 ? '下一步' : '开始自律之旅'}}
+  </button>
+</view>

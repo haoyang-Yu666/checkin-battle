@@ -8,7 +8,6 @@ App({
       })
     }
     this.globalData = {}
-    // 自动登录
     this.login()
   },
 
@@ -19,6 +18,13 @@ App({
       success: res => {
         this.globalData.userInfo = res.result.userInfo
         this.globalData.openid = res.result.openid
+
+        // 新用户引导
+        const isNewUser = !res.result.userInfo || !res.result.userInfo.nickname
+        if (isNewUser && !wx.getStorageSync('guideShown')) {
+          wx.navigateTo({ url: '/pages/guide/guide' })
+        }
+
         if (this.userInfoReadyCallback) {
           this.userInfoReadyCallback(res.result)
         }

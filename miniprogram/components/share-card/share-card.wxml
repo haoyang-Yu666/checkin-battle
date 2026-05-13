@@ -1,0 +1,7 @@
+<view class="share-card-wrap">
+  <canvas type="2d" id="shareCanvas" class="share-canvas"></canvas>
+  <view class="share-btn" bindtap="onGenerate">
+    <text class="share-icon">🖼️</text>
+    <text>生成成就卡片</text>
+  </view>
+</view>

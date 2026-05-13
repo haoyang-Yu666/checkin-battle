@@ -293,3 +293,161 @@
 .btn-submit[disabled] {
   background: #ccc;
 }
+
+/* ========== 头部右侧 ========== */
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.more-btn {
+  width: 56rpx;
+  height: 56rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 50%;
+}
+
+.more-icon {
+  color: #fff;
+  font-size: 32rpx;
+  font-weight: 700;
+  letter-spacing: 2rpx;
+}
+
+/* ========== 续期横幅 ========== */
+.renewal-banner {
+  background: var(--color-warning-light);
+  margin: 20rpx 30rpx;
+  padding: 24rpx 30rpx;
+  border-radius: var(--radius-md);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.renewal-text {
+  font-size: 26rpx;
+  color: var(--color-warning);
+  font-weight: 600;
+  flex: 1;
+}
+
+.renewal-btns {
+  display: flex;
+  gap: 16rpx;
+}
+
+.renewal-btn {
+  padding: 10rpx 24rpx;
+  border-radius: 30rpx;
+  font-size: 24rpx;
+  font-weight: 600;
+}
+
+.renewal-yes {
+  background: var(--color-success);
+  color: #fff;
+}
+
+.renewal-no {
+  background: var(--color-danger);
+  color: #fff;
+}
+
+/* ========== 举报按钮 ========== */
+.record-wrap {
+  position: relative;
+}
+
+.report-btn {
+  position: absolute;
+  top: 10rpx;
+  right: 10rpx;
+  padding: 6rpx 16rpx;
+  background: var(--color-danger-light);
+  color: var(--color-danger);
+  border-radius: 20rpx;
+  font-size: 20rpx;
+  font-weight: 600;
+}
+
+.report-btn:active { opacity: 0.7; }
+
+/* ========== 底部额外按钮 ========== */
+.bottom-extra {
+  display: flex;
+  gap: 12rpx;
+}
+
+.extra-btn {
+  background: var(--color-bg);
+  color: var(--color-text-secondary);
+  padding: 14rpx 24rpx;
+  border-radius: 40rpx;
+  font-size: 24rpx;
+  white-space: nowrap;
+}
+
+.extra-btn:active { opacity: 0.7; }
+
+/* ========== 弹窗提示 ========== */
+.modal-hint {
+  display: block;
+  font-size: 24rpx;
+  color: var(--color-text-hint);
+  text-align: center;
+  margin-bottom: 20rpx;
+}
+
+/* ========== 操作菜单 ========== */
+.action-sheet-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 999;
+}
+
+.action-sheet {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: var(--color-card);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  padding-bottom: env(safe-area-inset-bottom);
+  z-index: 1000;
+  transform: translateY(100%);
+  transition: transform 0.3s ease;
+}
+
+.action-sheet-show {
+  transform: translateY(0);
+}
+
+.action-item {
+  padding: 28rpx 40rpx;
+  text-align: center;
+  font-size: 30rpx;
+  color: var(--color-text);
+  border-bottom: 1rpx solid var(--color-border);
+}
+
+.action-item:active { background: var(--color-bg); }
+
+.action-danger { color: var(--color-danger); }
+
+.action-cancel {
+  padding: 28rpx 40rpx;
+  text-align: center;
+  font-size: 30rpx;
+  color: var(--color-text-hint);
+  margin-top: 12rpx;
+  background: var(--color-bg);
+}

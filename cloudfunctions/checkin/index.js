@@ -11,6 +11,17 @@ exports.main = async (event, context) => {
   }
 
   try {
+    // 内容安全检测
+    try {
+      await cloud.openapi.security.msgSecCheck({
+        content: content,
+        scene: 1,
+        version: 2
+      })
+    } catch (secErr) {
+      return { code: -1, msg: '内容包含敏感信息，请修改后重新提交' }
+    }
+
     const roomRes = await db.collection('rooms').doc(roomId).get()
     const room = roomRes.data
 
@@ -31,7 +42,6 @@ exports.main = async (event, context) => {
 
     if (existRes.total > 0) return { code: -1, msg: '今日已打卡' }
 
-    // 写入打卡记录（使用 image_urls 数组）
     await db.collection('records').add({
       data: {
         room_id: roomId,
@@ -46,8 +56,13 @@ exports.main = async (event, context) => {
       }
     })
 
+    // 经验值增加
+    const expReward = 5
     await db.collection('users').where({ openid: OPENID }).update({
-      data: { total_checkins: db.command.inc(1) }
+      data: {
+        total_checkins: db.command.inc(1),
+        exp: db.command.inc(expReward)
+      }
     })
 
     const reward = 2
@@ -66,13 +81,13 @@ exports.main = async (event, context) => {
       }
     })
 
-    // 触发成就检查（异步，不阻塞返回）
+    // 触发成就和等级检查（异步）
     cloud.callFunction({
       name: 'updateAchievements',
       data: { trigger: 'checkin' }
     }).catch(() => {})
 
-    return { code: 0, msg: '打卡成功！', data: { reward } }
+    return { code: 0, msg: '打卡成功！', data: { reward, expReward } }
   } catch (err) {
     return { code: -1, msg: '打卡失败: ' + err.message }
   }

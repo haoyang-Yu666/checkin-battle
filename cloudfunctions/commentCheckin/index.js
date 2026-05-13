@@ -34,6 +34,17 @@ exports.main = async (event, context) => {
       return { code: -1, msg: '评论最多200字' }
     }
 
+    // 内容安全检测
+    try {
+      await cloud.openapi.security.msgSecCheck({
+        content: content,
+        scene: 1,
+        version: 2
+      })
+    } catch (secErr) {
+      return { code: -1, msg: '评论包含敏感信息' }
+    }
+
     // 获取用户信息
     const userRes = await db.collection('users').where({ openid: OPENID }).get()
     if (userRes.data.length === 0) {

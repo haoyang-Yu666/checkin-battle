@@ -1,6 +1,16 @@
 const app = getApp()
 const cloud = require('../../utils/cloud.js')
 
+const LEVELS = [
+  { level: 1, name: '新手', exp: 0 },
+  { level: 2, name: '入门', exp: 100 },
+  { level: 3, name: '熟手', exp: 300 },
+  { level: 4, name: '达人', exp: 600 },
+  { level: 5, name: '专家', exp: 1000 },
+  { level: 6, name: '大师', exp: 1500 },
+  { level: 7, name: '传说', exp: 2500 }
+]
+
 const ALL_BADGES = [
   { key: 'early_bird', name: '早起鸟', icon: '🌅', desc: '连续7天8点前打卡' },
   { key: 'ironman', name: '铁人', icon: '💪', desc: '累计完成30天打卡' },
@@ -10,6 +20,17 @@ const ALL_BADGES = [
   { key: 'social_star', name: '社交达人', icon: '👥', desc: '累计邀请10人参与' },
   { key: 'scholar', name: '学霸', icon: '📖', desc: '完成3次学习主题打卡' }
 ]
+
+function getLevelInfo(level, exp) {
+  level = level || 1
+  exp = exp || 0
+  const current = LEVELS.find(l => l.level === level) || LEVELS[0]
+  const next = LEVELS.find(l => l.level === level + 1)
+  const nextLevelExp = next ? next.exp : current.exp
+  const prevExp = current.exp
+  const percent = next ? Math.min(100, ((exp - prevExp) / (next.exp - prevExp)) * 100) : 100
+  return { name: current.name, nextLevelExp, expPercent: percent }
+}
 
 Page({
   data: {
@@ -22,6 +43,10 @@ Page({
     totalBadges: ALL_BADGES.length,
     calendarData: [],
     calendarYear: new Date().getFullYear(),
+    // 等级
+    levelName: '新手',
+    nextLevelExp: 100,
+    expPercent: 0,
     // 编辑弹窗
     showEditModal: false,
     editNickname: '',
@@ -49,6 +74,14 @@ Page({
         userInfo: data.userInfo,
         transactions,
         filteredTransactions: transactions
+      })
+
+      // 更新等级信息
+      const levelInfo = getLevelInfo(data.userInfo.level, data.userInfo.exp)
+      this.setData({
+        levelName: levelInfo.name,
+        nextLevelExp: levelInfo.nextLevelExp,
+        expPercent: levelInfo.expPercent
       })
     } catch (err) {
       console.error('加载个人信息失败', err)
@@ -154,5 +187,13 @@ Page({
     } catch (err) {
       // 错误已处理
     }
+  },
+
+  onViewHistory: function () {
+    wx.navigateTo({ url: '/pages/history/history' })
+  },
+
+  onViewRank: function () {
+    wx.switchTab({ url: '/pages/rank/rank' })
   }
 })

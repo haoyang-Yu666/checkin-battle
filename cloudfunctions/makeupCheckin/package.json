@@ -1,0 +1,9 @@
+{
+  "name": "makeupCheckin",
+  "version": "1.0.0",
+  "description": "补卡机制",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

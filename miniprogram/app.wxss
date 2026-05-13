@@ -29,6 +29,23 @@ page {
   line-height: 1.6;
 }
 
+/* ========== 深色模式 ========== */
+@media (prefers-color-scheme: dark) {
+  page {
+    --color-bg: #1A1A2E;
+    --color-card: #16213E;
+    --color-text: #E0E0E0;
+    --color-text-secondary: #9E9E9E;
+    --color-text-hint: #616161;
+    --color-border: #2A2A4A;
+    --color-primary-light: #1A2744;
+    --color-success-light: #1B2E1B;
+    --color-warning-light: #2E2418;
+    --color-danger-light: #2E1A1A;
+    --shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.3);
+  }
+}
+
 .container {
   padding: 20rpx 30rpx;
   box-sizing: border-box;

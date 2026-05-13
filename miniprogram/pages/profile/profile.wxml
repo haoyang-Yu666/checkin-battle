@@ -15,6 +15,20 @@
     </view>
   </view>
 
+  <!-- 等级 & 经验 -->
+  <view class="level-card anim-fade-in">
+    <view class="level-info">
+      <text class="level-badge">Lv{{userInfo.level || 1}}</text>
+      <text class="level-name">{{levelName}}</text>
+    </view>
+    <view class="exp-bar-wrap">
+      <view class="exp-bar">
+        <view class="exp-fill" style="width: {{expPercent}}%"></view>
+      </view>
+      <text class="exp-text">{{userInfo.exp || 0}} / {{nextLevelExp}} EXP</text>
+    </view>
+  </view>
+
   <!-- 战绩统计 -->
   <view class="card stats-card anim-fade-in">
     <view class="stats-title">我的战绩</view>
@@ -25,13 +39,24 @@
       </view>
       <view class="stat-item stat-divider"></view>
       <view class="stat-item">
-        <text class="stat-num">{{userInfo.total_success || 0}}</text>
-        <text class="stat-label">挑战成功</text>
+        <text class="stat-num">{{userInfo.streak_days || 0}}</text>
+        <text class="stat-label">连续天数</text>
       </view>
       <view class="stat-item stat-divider"></view>
       <view class="stat-item">
-        <text class="stat-num">{{userInfo.total_coins_won || 0}}</text>
-        <text class="stat-label">赢得自律币</text>
+        <text class="stat-num">{{userInfo.total_success || 0}}</text>
+        <text class="stat-label">挑战成功</text>
+      </view>
+    </view>
+    <!-- 快捷入口 -->
+    <view class="profile-shortcuts">
+      <view class="shortcut-btn" bindtap="onViewHistory">
+        <text class="shortcut-icon">📊</text>
+        <text>我的记录</text>
+      </view>
+      <view class="shortcut-btn" bindtap="onViewRank">
+        <text class="shortcut-icon">🏆</text>
+        <text>排行榜</text>
       </view>
     </view>
   </view>

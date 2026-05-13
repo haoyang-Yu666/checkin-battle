@@ -1,0 +1,75 @@
+<view class="page">
+  <!-- 统计看板 -->
+  <view class="stats-header">
+    <view class="stats-grid">
+      <view class="stat-item">
+        <text class="stat-value">{{stats.totalRooms || 0}}</text>
+        <text class="stat-label">参与房间</text>
+      </view>
+      <view class="stat-item">
+        <text class="stat-value">{{stats.totalCheckins || 0}}</text>
+        <text class="stat-label">总打卡</text>
+      </view>
+      <view class="stat-item">
+        <text class="stat-value">{{stats.totalWins || 0}}</text>
+        <text class="stat-label">胜场</text>
+      </view>
+      <view class="stat-item">
+        <text class="stat-value">{{stats.streakDays || 0}}</text>
+        <text class="stat-label">连续天数</text>
+      </view>
+    </view>
+    <!-- 等级 -->
+    <view class="level-bar">
+      <text class="level-text">Lv{{stats.level || 1}}</text>
+      <view class="exp-bar">
+        <view class="exp-fill" style="width: {{expPercent}}%"></view>
+      </view>
+      <text class="exp-text">{{stats.exp || 0}} EXP</text>
+    </view>
+  </view>
+
+  <!-- 进行中 -->
+  <view class="section" wx:if="{{ongoingRooms.length > 0}}">
+    <view class="section-header">
+      <text class="section-title">进行中</text>
+      <text class="section-count">{{ongoingRooms.length}}个</text>
+    </view>
+    <view class="room-card" wx:for="{{ongoingRooms}}" wx:key="_id" bindtap="onRoomTap" data-id="{{item._id}}">
+      <view class="room-card-header">
+        <text class="room-card-title">{{item.title}}</text>
+        <view class="status-tag status-ongoing">进行中</view>
+      </view>
+      <view class="room-card-meta">
+        <text>{{item.duration}}天 | {{item.bet_coin}}自律币</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 已结算 -->
+  <view class="section" wx:if="{{finishedRooms.length > 0}}">
+    <view class="section-header">
+      <text class="section-title">已结算</text>
+      <text class="section-count">{{finishedRooms.length}}个</text>
+    </view>
+    <view class="room-card" wx:for="{{finishedRooms}}" wx:key="_id">
+      <view class="room-card-header">
+        <text class="room-card-title">{{item.title}}</text>
+        <view class="result-tag {{item.survived ? 'tag-success' : 'tag-danger'}}">
+          {{item.survived ? '幸存' : '淘汰'}}
+        </view>
+      </view>
+      <view class="room-card-meta">
+        <text>{{item.start_date}} ~ {{item.end_date}}</text>
+        <text class="room-card-prize" wx:if="{{item.survived}}">+{{item.prize_pool}}自律币</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 空状态 -->
+  <view class="empty-state" wx:if="{{loaded && finishedRooms.length === 0 && ongoingRooms.length === 0}}">
+    <text class="empty-state-icon">📋</text>
+    <text>还没有参与记录</text>
+    <text class="empty-hint">快去加入一个打卡局吧</text>
+  </view>
+</view>

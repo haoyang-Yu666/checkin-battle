@@ -3,8 +3,13 @@
   <view class="room-header">
     <view class="header-top">
       <text class="room-title">{{room.title}}</text>
-      <view class="status-tag status-{{room.status}}">
-        {{statusText}}
+      <view class="header-right">
+        <view class="status-tag status-{{room.status}}">
+          {{statusText}}
+        </view>
+        <view class="more-btn" bindtap="onMoreActions" wx:if="{{actions.length > 0}}">
+          <text class="more-icon">···</text>
+        </view>
       </view>
     </view>
 
@@ -38,6 +43,15 @@
     </view>
   </view>
 
+  <!-- 续期投票横幅 -->
+  <view class="renewal-banner anim-fade-in" wx:if="{{renewalStatus === 'voting'}}">
+    <text class="renewal-text">续期投票进行中，是否开启新一轮？</text>
+    <view class="renewal-btns">
+      <view class="renewal-btn renewal-yes" bindtap="onRenewVote" data-vote="for">同意</view>
+      <view class="renewal-btn renewal-no" bindtap="onRenewVote" data-vote="against">拒绝</view>
+    </view>
+  </view>
+
   <!-- 成员状态 -->
   <view class="card">
     <view class="section-title">成员状态 ({{room.members.length}}人)</view>
@@ -49,13 +63,20 @@
     <view class="section-title">打卡动态</view>
 
     <block wx:for="{{records}}" wx:key="_id">
-      <checkin-item
-        record="{{item}}"
-        liked="{{likedRecordIds.indexOf(item._id) !== -1}}"
-        bind:onLike="onLike"
-        bind:onComment="onComment"
-        bind:onLoadComments="onLoadComments"
-      ></checkin-item>
+      <view class="record-wrap">
+        <checkin-item
+          record="{{item}}"
+          liked="{{likedRecordIds.indexOf(item._id) !== -1}}"
+          bind:onLike="onLike"
+          bind:onComment="onComment"
+          bind:onLoadComments="onLoadComments"
+        ></checkin-item>
+        <!-- 举报按钮 -->
+        <view class="report-btn" wx:if="{{room.status === 'ongoing' && item.user_id !== openid}}"
+          catchtap="onReportTap" data-id="{{item._id}}">
+          <text>举报</text>
+        </view>
+      </view>
     </block>
 
     <!-- 加载更多 -->
@@ -90,11 +111,20 @@
         <button class="btn-disabled" wx:else>今日已打卡</button>
       </block>
       <button class="btn-disabled" wx:else>已被淘汰</button>
+      <view class="bottom-extra">
+        <view class="extra-btn" bindtap="onMakeupCheckin" wx:if="{{!isEliminated && !todayChecked}}">
+          <text>补卡</text>
+        </view>
+        <view class="extra-btn" bindtap="onMoreActions">
+          <text>更多</text>
+        </view>
+      </view>
     </block>
 
     <!-- 已结束 -->
     <block wx:elif="{{room.status === 'finished'}}">
       <button class="btn-primary" disabled>已结算</button>
+      <button class="btn-outline" wx:if="{{isCreator}}" bindtap="onRenewRoom">发起续期</button>
     </block>
   </view>
 
@@ -103,7 +133,6 @@
     <view class="modal-content anim-scale-in" catchtap="">
       <view class="modal-title">提交打卡</view>
 
-      <!-- 多图网格 -->
       <view class="modal-image-grid">
         <view class="image-slot" wx:for="{{checkinImages}}" wx:key="*this" wx:for-index="idx">
           <image class="slot-image" src="{{item}}" mode="aspectFill" bindtap="onPreviewCheckinImage" data-index="{{idx}}"></image>
@@ -120,7 +149,6 @@
         <text>{{checkinImages.length}}/3 张图片</text>
       </view>
 
-      <!-- 文字输入 -->
       <textarea class="modal-textarea" placeholder="说说你今天的打卡心得..." maxlength="200"
         value="{{checkinText}}" bindinput="onCheckinTextInput"></textarea>
 
@@ -130,5 +158,61 @@
           disabled="{{checkinImages.length === 0 || !checkinText}}">提交打卡</button>
       </view>
     </view>
+  </view>
+
+  <!-- 补卡弹窗 -->
+  <view class="modal-mask {{showMakeupModal ? 'modal-mask-show' : ''}}" wx:if="{{showMakeupModal}}" bindtap="onCloseModal">
+    <view class="modal-content anim-scale-in" catchtap="">
+      <view class="modal-title">补卡（昨日）</view>
+      <text class="modal-hint">本周期仅限一次补卡，消耗押金的50%自律币</text>
+
+      <view class="modal-image-grid">
+        <view class="image-slot" wx:for="{{makeupImages}}" wx:key="*this" wx:for-index="idx">
+          <image class="slot-image" src="{{item}}" mode="aspectFill"></image>
+          <view class="slot-remove" catchtap="onRemoveMakeupImage" data-index="{{idx}}">
+            <text class="remove-icon">×</text>
+          </view>
+        </view>
+        <view class="image-slot image-slot-add" wx:if="{{makeupImages.length < 3}}" bindtap="onMakeupChooseImage">
+          <text class="slot-add-icon">+</text>
+          <text class="slot-add-text">添加图片</text>
+        </view>
+      </view>
+
+      <textarea class="modal-textarea" placeholder="补卡说明..." maxlength="200"
+        value="{{makeupText}}" bindinput="onMakeupTextInput"></textarea>
+
+      <view class="modal-btns">
+        <button class="btn-cancel" bindtap="onCloseModal">取消</button>
+        <button class="btn-submit" bindtap="onSubmitMakeup"
+          disabled="{{makeupImages.length === 0 || !makeupText}}">确认补卡</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 举报弹窗 -->
+  <view class="modal-mask {{showReportModal ? 'modal-mask-show' : ''}}" wx:if="{{showReportModal}}" bindtap="onCloseReport">
+    <view class="modal-content anim-scale-in" catchtap="">
+      <view class="modal-title">举报打卡</view>
+      <text class="modal-hint">举报后房间内成员将进行投票裁决</text>
+
+      <textarea class="modal-textarea" placeholder="请说明举报理由..." maxlength="200"
+        value="{{reportReason}}" bindinput="onReportReasonInput"></textarea>
+
+      <view class="modal-btns">
+        <button class="btn-cancel" bindtap="onCloseReport">取消</button>
+        <button class="btn-submit" bindtap="onSubmitReport" disabled="{{!reportReason}}">提交举报</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 操作菜单 -->
+  <view class="action-sheet-mask" wx:if="{{showActionSheet}}" bindtap="onCloseActionSheet"></view>
+  <view class="action-sheet {{showActionSheet ? 'action-sheet-show' : ''}}" wx:if="{{actions.length > 0}}">
+    <view class="action-item" wx:for="{{actions}}" wx:key="action"
+      bindtap="onActionTap" data-action="{{item.action}}">
+      <text class="{{item.type === 'danger' ? 'action-danger' : ''}}">{{item.text}}</text>
+    </view>
+    <view class="action-cancel" bindtap="onCloseActionSheet">取消</view>
   </view>
 </view>
