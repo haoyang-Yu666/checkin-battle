@@ -1,0 +1,7 @@
+{
+  "usingComponents": {
+    "member-grid": "/components/member-grid/member-grid",
+    "checkin-item": "/components/checkin-item/checkin-item"
+  },
+  "navigationBarTitleText": "打卡详情"
+}

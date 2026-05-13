@@ -1,0 +1,87 @@
+.room-card {
+  background: #fff;
+  border-radius: 20rpx;
+  padding: 28rpx;
+  margin-bottom: 20rpx;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.06);
+}
+
+.card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20rpx;
+}
+
+.room-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #333;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.status-tag {
+  padding: 4rpx 16rpx;
+  border-radius: 20rpx;
+  font-size: 22rpx;
+  font-weight: 500;
+  flex-shrink: 0;
+  margin-left: 16rpx;
+}
+
+.status-preparing {
+  background: #FFF3E0;
+  color: #FF9800;
+}
+
+.status-ongoing {
+  background: #E8F5E9;
+  color: #4CAF50;
+}
+
+.status-finished {
+  background: #F5F5F5;
+  color: #999;
+}
+
+.card-info {
+  margin-bottom: 10rpx;
+}
+
+.info-row {
+  display: flex;
+  align-items: center;
+  margin-bottom: 8rpx;
+}
+
+.info-icon {
+  font-size: 24rpx;
+  margin-right: 8rpx;
+}
+
+.info-text {
+  font-size: 24rpx;
+  color: #888;
+}
+
+.checkin-status {
+  margin-top: 16rpx;
+  padding-top: 16rpx;
+  border-top: 1rpx solid #f0f0f0;
+}
+
+.status-text {
+  font-size: 24rpx;
+  font-weight: 500;
+}
+
+.status-text.checked {
+  color: #27AE60;
+}
+
+.status-text.unchecked {
+  color: #EE5A24;
+}

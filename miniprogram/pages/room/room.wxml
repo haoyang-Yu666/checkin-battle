@@ -1,0 +1,96 @@
+<view class="page">
+  <!-- 顶部看板 -->
+  <view class="room-header">
+    <view class="header-top">
+      <text class="room-title">{{room.title}}</text>
+      <view class="status-tag status-{{room.status}}">
+        {{statusText}}
+      </view>
+    </view>
+    <view class="header-stats">
+      <view class="stat">
+        <text class="stat-value">{{daysLeft}}</text>
+        <text class="stat-label">剩余天数</text>
+      </view>
+      <view class="stat">
+        <text class="stat-value">{{room.prize_pool}}</text>
+        <text class="stat-label">奖池(自律币)</text>
+      </view>
+      <view class="stat">
+        <text class="stat-value">{{activeCount}}</text>
+        <text class="stat-label">幸存人数</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 成员状态 -->
+  <view class="card">
+    <view class="section-title">成员状态 ({{room.members.length}}人)</view>
+    <member-grid members="{{membersWithStatus}}"></member-grid>
+  </view>
+
+  <!-- 打卡动态 -->
+  <view class="card">
+    <view class="section-title">打卡动态</view>
+
+    <block wx:for="{{records}}" wx:key="_id">
+      <checkin-item record="{{item}}"></checkin-item>
+    </block>
+
+    <view class="empty-state" wx:if="{{records.length === 0}}">
+      <text>暂无打卡记录</text>
+    </view>
+  </view>
+
+  <!-- 底部操作栏 -->
+  <view class="bottom-bar">
+    <!-- 准备中 -->
+    <block wx:if="{{room.status === 'preparing'}}">
+      <button class="btn-primary" open-type="share">邀请好友加入</button>
+      <button class="btn-danger" wx:if="{{isCreator}}" bindtap="onStartRoom"
+        disabled="{{room.members.length < 2}}">
+        开始对赌{{room.members.length < 2 ? '（至少2人）' : ''}}
+      </button>
+    </block>
+
+    <!-- 进行中 -->
+    <block wx:elif="{{room.status === 'ongoing'}}">
+      <block wx:if="{{!isEliminated}}">
+        <button class="btn-success" wx:if="{{!todayChecked}}" bindtap="onCheckin">立即打卡</button>
+        <button class="btn-disabled" wx:else>今日已打卡 ✓</button>
+      </block>
+      <button class="btn-disabled" wx:else>已被淘汰</button>
+    </block>
+
+    <!-- 已结束 -->
+    <block wx:elif="{{room.status === 'finished'}}">
+      <button class="btn-primary" disabled>已结算</button>
+    </block>
+  </view>
+
+  <!-- 打卡弹窗 -->
+  <view class="modal-mask" wx:if="{{showCheckinModal}}" bindtap="onCloseModal">
+    <view class="modal-content" catchtap="">
+      <view class="modal-title">提交打卡</view>
+
+      <!-- 图片预览/选择 -->
+      <view class="modal-image-area" bindtap="onChooseImage">
+        <image wx:if="{{checkinImage}}" class="preview-image" src="{{checkinImage}}" mode="aspectFill"></image>
+        <view wx:else class="image-placeholder">
+          <text class="placeholder-icon">+</text>
+          <text class="placeholder-text">拍照/选择图片</text>
+        </view>
+      </view>
+
+      <!-- 文字输入 -->
+      <textarea class="modal-textarea" placeholder="说说你今天的打卡心得..." maxlength="200"
+        value="{{checkinText}}" bindinput="onCheckinTextInput"></textarea>
+
+      <view class="modal-btns">
+        <button class="btn-cancel" bindtap="onCloseModal">取消</button>
+        <button class="btn-submit" bindtap="onSubmitCheckin"
+          disabled="{{!checkinImage || !checkinText}}">提交打卡</button>
+      </view>
+    </view>
+  </view>
+</view>

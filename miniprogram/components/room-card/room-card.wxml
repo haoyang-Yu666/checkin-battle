@@ -1,0 +1,30 @@
+<view class="room-card" bindtap="onTap">
+  <view class="card-top">
+    <text class="room-title">{{room.title}}</text>
+    <view class="status-tag status-{{room.status}}">
+      {{statusText}}
+    </view>
+  </view>
+
+  <view class="card-info">
+    <view class="info-row">
+      <text class="info-icon">📅</text>
+      <text class="info-text">{{room.duration}}天 · 截止 {{room.deadline_time}}</text>
+    </view>
+    <view class="info-row">
+      <text class="info-icon">🪙</text>
+      <text class="info-text">押金 {{room.bet_coin}} · 奖池 {{room.prize_pool}}</text>
+    </view>
+    <view class="info-row">
+      <text class="info-icon">👥</text>
+      <text class="info-text">{{room.members.length}}人参与</text>
+    </view>
+  </view>
+
+  <!-- 进行中显示今日打卡状态 -->
+  <view class="checkin-status" wx:if="{{room.status === 'ongoing'}}">
+    <text class="status-text {{todayChecked ? 'checked' : 'unchecked'}}">
+      {{todayChecked ? '今日已打卡 ✓' : '今日未打卡，抓紧！'}}
+    </text>
+  </view>
+</view>

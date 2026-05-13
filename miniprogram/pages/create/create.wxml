@@ -1,0 +1,65 @@
+<view class="page">
+  <view class="form-card">
+    <!-- 主题 -->
+    <view class="form-item">
+      <text class="form-label">打卡主题</text>
+      <input class="form-input" placeholder="如：早起、运动、学习..." maxlength="20"
+        value="{{title}}" bindinput="onTitleInput" />
+    </view>
+
+    <!-- 预设主题快捷选择 -->
+    <view class="preset-tags">
+      <view class="tag {{title === item ? 'active' : ''}}" wx:for="{{presetThemes}}" wx:key="*this"
+        bindtap="onPresetTap" data-value="{{item}}">
+        {{item}}
+      </view>
+    </view>
+
+    <!-- 打卡周期 -->
+    <view class="form-item">
+      <text class="form-label">打卡周期</text>
+      <picker mode="selector" range="{{durations}}" range-key="label" value="{{durationIndex}}"
+        bindchange="onDurationChange">
+        <view class="picker-value">
+          {{durations[durationIndex].label}}
+          <text class="picker-arrow">></text>
+        </view>
+      </picker>
+    </view>
+
+    <!-- 截止时间 -->
+    <view class="form-item">
+      <text class="form-label">每日截止时间</text>
+      <picker mode="time" value="{{deadlineTime}}" bindchange="onTimeChange">
+        <view class="picker-value">
+          {{deadlineTime}} 前
+          <text class="picker-arrow">></text>
+        </view>
+      </picker>
+    </view>
+
+    <!-- 押金 -->
+    <view class="form-item">
+      <text class="form-label">入局押金（自律币）</text>
+      <view class="coin-presets">
+        <view class="coin-preset {{betCoin === item ? 'active' : ''}}" wx:for="{{coinPresets}}"
+          wx:key="*this" bindtap="onCoinPresetTap" data-value="{{item}}">
+          {{item}}
+        </view>
+      </view>
+      <input class="form-input coin-input" type="number" placeholder="或自定义金额"
+        value="{{betCoin}}" bindinput="onCoinInput" />
+    </view>
+
+    <!-- 余额提示 -->
+    <view class="balance-tip">
+      当前余额：<text class="balance-num">{{coinBalance}}</text> 自律币
+    </view>
+  </view>
+
+  <!-- 提交按钮 -->
+  <view class="submit-area">
+    <button class="btn-primary" bindtap="onSubmit"
+      disabled="{{!canSubmit}}">生成契约，拉人入坑</button>
+  </view>
+</view>

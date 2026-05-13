@@ -1,0 +1,7 @@
+{
+  "usingComponents": {
+    "room-card": "/components/room-card/room-card"
+  },
+  "enablePullDownRefresh": true,
+  "navigationBarTitleText": "对赌自律室"
+}

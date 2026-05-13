@@ -1,0 +1,9 @@
+{
+  "name": "dailyJudge",
+  "version": "1.0.0",
+  "description": "每日判定淘汰（定时触发）",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

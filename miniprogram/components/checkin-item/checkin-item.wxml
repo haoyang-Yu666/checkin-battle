@@ -1,0 +1,13 @@
+<view class="checkin-item">
+  <view class="item-header">
+    <image class="item-avatar" src="{{record.user_avatarUrl || '/images/default-avatar.png'}}" mode="aspectFill"></image>
+    <view class="item-user">
+      <text class="item-nickname">{{record.user_nickname}}</text>
+      <text class="item-date">{{record.date}}</text>
+    </view>
+  </view>
+  <image class="item-image" src="{{record.image_url}}" mode="aspectFill" bindtap="onImageTap"></image>
+  <view class="item-content">
+    <text>{{record.content}}</text>
+  </view>
+</view>

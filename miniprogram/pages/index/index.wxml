@@ -1,0 +1,40 @@
+<view class="page">
+  <!-- 顶部用户信息栏 -->
+  <view class="header">
+    <view class="user-info">
+      <image class="avatar" src="{{userInfo.avatarUrl || '/images/default-avatar.png'}}" mode="aspectFill"></image>
+      <view class="user-detail">
+        <text class="nickname">{{userInfo.nickname || '新用户'}}</text>
+        <view class="coin-row">
+          <text class="coin-icon">🪙</text>
+          <text class="coin-balance">{{userInfo.coin_balance || 0}} 自律币</text>
+        </view>
+      </view>
+    </view>
+    <view class="sign-in-btn {{signedIn ? 'signed' : ''}}" bindtap="onSignIn">
+      <text>{{signedIn ? '已签到 ✓' : '签到 +5'}}</text>
+    </view>
+  </view>
+
+  <!-- 创建打卡局按钮 -->
+  <view class="create-section" bindtap="onCreateRoom">
+    <view class="create-btn">
+      <text class="create-icon">+</text>
+      <text class="create-text">创建打卡局</text>
+    </view>
+  </view>
+
+  <!-- 房间列表 -->
+  <view class="room-list">
+    <view class="section-title" wx:if="{{rooms.length > 0}}">我的打卡局</view>
+
+    <block wx:for="{{rooms}}" wx:key="_id">
+      <room-card room="{{item}}" bindtap="onRoomTap" data-id="{{item._id}}"></room-card>
+    </block>
+
+    <view class="empty-state" wx:if="{{rooms.length === 0 && loaded}}">
+      <text>还没有参与任何打卡局</text>
+      <text class="empty-hint">点击上方按钮创建一个吧</text>
+    </view>
+  </view>
+</view>

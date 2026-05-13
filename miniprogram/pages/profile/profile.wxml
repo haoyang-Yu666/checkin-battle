@@ -1,0 +1,50 @@
+<view class="page">
+  <!-- 顶部用户卡片 -->
+  <view class="profile-header">
+    <image class="profile-avatar" src="{{userInfo.avatarUrl || '/images/default-avatar.png'}}" mode="aspectFill"></image>
+    <text class="profile-name">{{userInfo.nickname || '新用户'}}</text>
+    <view class="coin-display">
+      <text class="coin-icon">🪙</text>
+      <text class="coin-num">{{userInfo.coin_balance || 0}}</text>
+      <text class="coin-label">自律币</text>
+    </view>
+  </view>
+
+  <!-- 战绩统计 -->
+  <view class="card stats-card">
+    <view class="stats-title">我的战绩</view>
+    <view class="stats-grid">
+      <view class="stat-item">
+        <text class="stat-num">{{userInfo.total_checkins || 0}}</text>
+        <text class="stat-label">累计打卡</text>
+      </view>
+      <view class="stat-item">
+        <text class="stat-num">{{userInfo.total_success || 0}}</text>
+        <text class="stat-label">挑战成功</text>
+      </view>
+      <view class="stat-item">
+        <text class="stat-num">{{userInfo.total_coins_won || 0}}</text>
+        <text class="stat-label">赢得自律币</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 收支明细 -->
+  <view class="card">
+    <view class="stats-title">自律币明细</view>
+    <view class="transaction-list" wx:if="{{transactions.length > 0}}">
+      <view class="transaction-item" wx:for="{{transactions}}" wx:key="_id">
+        <view class="trans-left">
+          <text class="trans-reason">{{item.reason}}</text>
+          <text class="trans-time">{{item.createdAt}}</text>
+        </view>
+        <text class="trans-amount {{item.type === 'income' ? 'income' : 'expense'}}">
+          {{item.type === 'income' ? '+' : '-'}}{{item.amount}}
+        </text>
+      </view>
+    </view>
+    <view class="empty-state" wx:else>
+      <text>暂无记录</text>
+    </view>
+  </view>
+</view>
