@@ -509,3 +509,24 @@
 }
 
 .btn-submit::after { border: none; }
+
+/* ========== 退出登录 ========== */
+.logout-area {
+  padding: 40rpx 30rpx;
+  margin-top: 20rpx;
+}
+
+.logout-btn {
+  width: 100%;
+  background: var(--color-card);
+  color: var(--color-danger);
+  border-radius: var(--radius-md);
+  font-size: 30rpx;
+  font-weight: 600;
+  padding: 24rpx 0;
+  border: none;
+  box-shadow: var(--shadow);
+}
+
+.logout-btn::after { border: none; }
+.logout-btn:active { opacity: 0.85; }

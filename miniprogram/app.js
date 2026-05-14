@@ -16,13 +16,15 @@ App({
       name: 'login',
       data: {},
       success: res => {
-        this.globalData.userInfo = res.result.userInfo
-        this.globalData.openid = res.result.openid
+        const result = res.result.data || res.result
+        this.globalData.userInfo = result.userInfo
+        this.globalData.openid = result.openid
 
-        // 新用户引导
-        const isNewUser = !res.result.userInfo || !res.result.userInfo.nickname
-        if (isNewUser && !wx.getStorageSync('guideShown')) {
-          wx.navigateTo({ url: '/pages/guide/guide' })
+        // 以数据库实际数据为准：昵称为默认值或无头像就跳登录页
+        const userInfo = result.userInfo
+        const needLogin = !userInfo || !userInfo.nickname || userInfo.nickname === '新用户' || !userInfo.avatarUrl
+        if (needLogin) {
+          wx.redirectTo({ url: '/pages/guide/guide' })
         }
 
         if (this.userInfoReadyCallback) {

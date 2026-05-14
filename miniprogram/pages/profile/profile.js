@@ -167,7 +167,8 @@ Page({
       let avatarUrl = this.data.userInfo.avatarUrl
 
       if (editAvatarFile) {
-        const cloudPath = `avatars/${app.globalData.openid}_${Date.now()}.jpg`
+        const openid = app.globalData.openid || 'u'
+        const cloudPath = `avatars/${openid}_${Date.now()}.jpg`
         const uploadRes = await wx.cloud.uploadFile({
           cloudPath,
           filePath: editAvatarFile
@@ -195,5 +196,30 @@ Page({
 
   onViewRank: function () {
     wx.switchTab({ url: '/pages/rank/rank' })
+  },
+
+  // ========== 退出登录（重置资料，用于测试或重新设置） ==========
+
+  onLogout: function () {
+    wx.showModal({
+      title: '确认退出',
+      content: '退出后将清除你的头像和昵称，需要重新设置',
+      confirmColor: '#EE5A24',
+      success: async (res) => {
+        if (res.confirm) {
+          try {
+            await cloud.callFunction('getUserInfo', {
+              action: 'updateProfile',
+              nickname: '新用户',
+              avatarUrl: ''
+            }, { showLoading: false })
+          } catch (err) {}
+          wx.clearStorageSync()
+          app.globalData.userInfo = null
+          app.globalData.openid = null
+          wx.redirectTo({ url: '/pages/guide/guide' })
+        }
+      }
+    })
   }
 })

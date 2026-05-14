@@ -102,6 +102,11 @@
         disabled="{{room.members.length < 2}}">
         开始对赌{{room.members.length < 2 ? '（至少2人）' : ''}}
       </button>
+      <view class="bottom-extra">
+        <view class="extra-btn" bindtap="{{isCreator ? 'onDeleteRoom' : 'onLeaveRoom'}}" data-action="{{isCreator ? 'delete' : 'leave'}}">
+          <text>{{isCreator ? '解散房间' : '退出房间'}}</text>
+        </view>
+      </view>
     </block>
 
     <!-- 进行中 -->

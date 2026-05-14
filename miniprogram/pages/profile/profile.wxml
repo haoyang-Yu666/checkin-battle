@@ -136,6 +136,11 @@
     </view>
   </view>
 
+  <!-- 退出登录 -->
+  <view class="logout-area">
+    <button class="logout-btn" bindtap="onLogout">退出登录</button>
+  </view>
+
   <!-- 编辑昵称弹窗 -->
   <view class="modal-mask" wx:if="{{showEditModal}}" bindtap="onCloseEdit">
     <view class="modal-content anim-scale-in" catchtap="">

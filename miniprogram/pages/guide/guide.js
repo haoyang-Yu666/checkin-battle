@@ -1,30 +1,105 @@
 const app = getApp()
+const cloud = require('../../utils/cloud.js')
 
 Page({
   data: {
-    current: 0,
-    steps: [
-      { icon: '🎯', title: '创建或加入打卡局', desc: '设定主题、周期和押金，邀请好友一起挑战' },
-      { icon: '📸', title: '每日拍照打卡', desc: '在截止时间前上传打卡照片和心得' },
-      { icon: '💰', title: '坚持到最后分奖池', desc: '淘汰者的押金归入奖池，幸存者平分奖金' }
-    ]
+    avatarUrl: '',
+    avatarTempPath: '',
+    nickname: '',
+    canSubmit: false,
+    loading: false,
+    showPrivacy: false
   },
 
-  onSkip: function () {
-    wx.setStorageSync('guideShown', true)
-    wx.navigateBack()
+  onLoad: function () {
+    this.checkPrivacy()
   },
 
-  onNext: function () {
-    if (this.data.current < this.data.steps.length - 1) {
-      this.setData({ current: this.data.current + 1 })
-    } else {
-      wx.setStorageSync('guideShown', true)
-      wx.navigateBack()
+  // ========== 隐私协议 ==========
+
+  checkPrivacy: function () {
+    if (typeof wx.getPrivacySetting === 'function') {
+      wx.getPrivacySetting({
+        success: res => {
+          if (res.needAuthorization) {
+            this.setData({ showPrivacy: true })
+          }
+        },
+        fail: () => {
+          // 接口不可用时忽略，不影响使用
+        }
+      })
     }
   },
 
-  onDotTap: function (e) {
-    this.setData({ current: e.currentTarget.dataset.index })
+  onAgreePrivacy: function () {
+    this.setData({ showPrivacy: false })
+  },
+
+  onDisagreePrivacy: function () {
+    this.setData({ showPrivacy: false })
+    wx.showToast({ title: '需要同意隐私协议才能使用', icon: 'none' })
+  },
+
+  // ========== 头像 ==========
+
+  onChooseAvatar: function (e) {
+    const avatarUrl = e.detail.avatarUrl
+    this.setData({
+      avatarUrl: avatarUrl,
+      avatarTempPath: avatarUrl
+    })
+    this.checkCanSubmit()
+  },
+
+  // ========== 昵称 ==========
+
+  onNicknameInput: function (e) {
+    this.setData({ nickname: e.detail.value })
+    this.checkCanSubmit()
+  },
+
+  checkCanSubmit: function () {
+    const canSubmit = !!(this.data.avatarTempPath && this.data.nickname.trim())
+    this.setData({ canSubmit })
+  },
+
+  // ========== 登录 ==========
+
+  onLogin: async function () {
+    if (!this.data.canSubmit || this.data.loading) return
+
+    this.setData({ loading: true })
+
+    try {
+      let avatarUrl = ''
+
+      if (this.data.avatarTempPath) {
+        const openid = app.globalData.openid || Date.now()
+        const cloudPath = `avatars/${openid}_${Date.now()}.jpg`
+        const uploadRes = await wx.cloud.uploadFile({
+          cloudPath: cloudPath,
+          filePath: this.data.avatarTempPath
+        })
+        avatarUrl = uploadRes.fileID
+      }
+
+      await cloud.callFunction('getUserInfo', {
+        action: 'updateProfile',
+        nickname: this.data.nickname.trim(),
+        avatarUrl: avatarUrl
+      }, { loadingText: '登录中...' })
+
+      if (app.globalData.userInfo) {
+        app.globalData.userInfo.nickname = this.data.nickname.trim()
+        app.globalData.userInfo.avatarUrl = avatarUrl
+      }
+
+      wx.switchTab({ url: '/pages/index/index' })
+    } catch (err) {
+      console.error('登录失败', err)
+      wx.showToast({ title: '登录失败，请重试', icon: 'none' })
+      this.setData({ loading: false })
+    }
   }
 })

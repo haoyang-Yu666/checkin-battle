@@ -101,6 +101,13 @@ Page({
 
       // 构建操作菜单
       const actions = []
+      if (room.status === 'preparing') {
+        if (isCreator) {
+          actions.push({ text: '解散房间', action: 'delete', type: 'danger' })
+        } else {
+          actions.push({ text: '退出房间', action: 'leave', type: 'danger' })
+        }
+      }
       if (room.status === 'ongoing') {
         actions.push({ text: '房间聊天', action: 'chat' })
         if (!isEliminated) {
@@ -412,6 +419,12 @@ Page({
       case 'exit':
         this.onExitRoom()
         break
+      case 'leave':
+        this.onLeaveRoom()
+        break
+      case 'delete':
+        this.onDeleteRoom()
+        break
       case 'renew':
         this.onRenewRoom()
         break
@@ -539,6 +552,44 @@ Page({
           try {
             await cloud.callFunction('exitRoom', { roomId: this.data.roomId }, { loadingText: '处理中...' })
             wx.showToast({ title: '已退出房间', icon: 'success' })
+            setTimeout(() => wx.navigateBack(), 1500)
+          } catch (err) {}
+        }
+      }
+    })
+  },
+
+  // ========== 准备中退出（退还押金） ==========
+
+  onLeaveRoom: function () {
+    wx.showModal({
+      title: '确认退出',
+      content: '退出后将退还你的押金。确认退出？',
+      confirmColor: '#EE5A24',
+      success: async (res) => {
+        if (res.confirm) {
+          try {
+            await cloud.callFunction('leaveRoom', { roomId: this.data.roomId }, { loadingText: '处理中...' })
+            wx.showToast({ title: '已退出房间', icon: 'success' })
+            setTimeout(() => wx.navigateBack(), 1500)
+          } catch (err) {}
+        }
+      }
+    })
+  },
+
+  // ========== 解散房间（仅创建者） ==========
+
+  onDeleteRoom: function () {
+    wx.showModal({
+      title: '确认解散',
+      content: '解散后所有成员的押金将退还，此操作不可撤销！',
+      confirmColor: '#EE5A24',
+      success: async (res) => {
+        if (res.confirm) {
+          try {
+            await cloud.callFunction('deleteRoom', { roomId: this.data.roomId }, { loadingText: '解散中...' })
+            wx.showToast({ title: '房间已解散', icon: 'success' })
             setTimeout(() => wx.navigateBack(), 1500)
           } catch (err) {}
         }

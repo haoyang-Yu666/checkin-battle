@@ -1,19 +1,50 @@
-<view class="guide-page">
-  <view class="guide-skip" bindtap="onSkip">跳过</view>
-
-  <view class="guide-content anim-fade-in">
-    <text class="guide-icon">{{steps[current].icon}}</text>
-    <text class="guide-title">{{steps[current].title}}</text>
-    <text class="guide-desc">{{steps[current].desc}}</text>
+<view class="login-page">
+  <!-- 隐私协议弹窗 -->
+  <view class="privacy-mask" wx:if="{{showPrivacy}}">
+    <view class="privacy-popup anim-scale-in">
+      <text class="privacy-title">隐私保护提示</text>
+      <text class="privacy-desc">在使用头像和昵称之前，请阅读并同意《用户隐私保护指引》。我们仅收集你的头像和昵称用于展示个人信息。</text>
+      <view class="privacy-btns">
+        <button class="privacy-disagree" bindtap="onDisagreePrivacy">拒绝</button>
+        <button class="privacy-agree" open-type="agreePrivacyAuthorization" bindagreeprivacyauthorization="onAgreePrivacy">同意</button>
+      </view>
+    </view>
   </view>
 
-  <!-- 圆点指示器 -->
-  <view class="guide-dots">
-    <view class="dot {{current === index ? 'dot-active' : ''}}" wx:for="{{steps}}" wx:key="index"
-      bindtap="onDotTap" data-index="{{index}}"></view>
+  <view class="login-header anim-fade-in">
+    <text class="login-logo">🎯</text>
+    <text class="login-title">对赌自律室</text>
+    <text class="login-subtitle">设置你的头像和昵称，开始使用</text>
   </view>
 
-  <button class="guide-btn" bindtap="onNext">
-    {{current < steps.length - 1 ? '下一步' : '开始自律之旅'}}
+  <view class="login-form anim-fade-in">
+    <!-- 微信头像 -->
+    <view class="avatar-section">
+      <text class="form-label">头像</text>
+      <view class="avatar-outer">
+        <button class="avatar-btn" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar">
+          <image class="avatar-img" src="{{avatarUrl || '/images/default-avatar.png'}}" mode="aspectFill"></image>
+        </button>
+        <view class="avatar-edit-hint">
+          <text class="avatar-edit-icon">+</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 微信昵称 -->
+    <view class="nickname-section">
+      <text class="form-label">昵称</text>
+      <input class="nickname-input" type="nickname" placeholder="点击获取微信昵称" value="{{nickname}}"
+        bindinput="onNicknameInput" bindblur="onNicknameInput" />
+    </view>
+  </view>
+
+  <button class="login-btn {{canSubmit ? '' : 'login-btn-disabled'}}" bindtap="onLogin"
+    disabled="{{!canSubmit || loading}}">
+    {{loading ? '保存中...' : '开始使用'}}
   </button>
+
+  <view class="login-footer">
+    <text class="footer-text">登录即代表同意使用对赌自律室服务</text>
+  </view>
 </view>
