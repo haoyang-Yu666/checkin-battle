@@ -14,6 +14,8 @@ Page({
   },
 
   onLoad: function () {
+    const app = getApp()
+    this.setData({ themeClass: app.getThemeClass() })
     this.loadRank()
   },
 

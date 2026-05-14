@@ -1,4 +1,4 @@
-<view class="page">
+<view class="page {{themeClass}}">
   <view class="header">
     <text class="header-title">加入打卡局</text>
     <text class="header-desc">输入房间ID或扫码加入</text>

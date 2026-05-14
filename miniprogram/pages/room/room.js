@@ -62,6 +62,7 @@ Page({
   },
 
   onShow: function () {
+    this.setData({ themeClass: app.getThemeClass() })
     if (this.data.roomId) {
       this.loadRoom(this.data.roomId)
     }
@@ -236,6 +237,16 @@ Page({
   },
 
   // ========== 操作 ==========
+
+  // 复制房间ID
+  onCopyRoomId: function () {
+    wx.setClipboardData({
+      data: this.data.roomId,
+      success: () => {
+        wx.showToast({ title: '房间ID已复制', icon: 'success' })
+      }
+    })
+  },
 
   onStartRoom: async function () {
     try {

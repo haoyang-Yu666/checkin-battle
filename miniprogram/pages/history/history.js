@@ -21,6 +21,7 @@ Page({
   },
 
   onLoad: function () {
+    this.setData({ themeClass: getApp().getThemeClass() })
     this.loadData()
   },
 

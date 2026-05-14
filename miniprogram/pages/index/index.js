@@ -12,6 +12,7 @@ Page({
   },
 
   onShow: function () {
+    this.setData({ themeClass: app.getThemeClass() })
     this.loadData()
   },
 

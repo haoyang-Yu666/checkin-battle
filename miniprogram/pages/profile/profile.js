@@ -55,9 +55,17 @@ Page({
   },
 
   onShow: function () {
+    this.setData({ themeClass: app.getThemeClass() })
     this.loadProfile()
     this.loadAchievements()
     this.loadCalendar()
+  },
+
+  onToggleTheme: function () {
+    const current = wx.getStorageSync('theme') || ''
+    const next = current === 'dark' ? 'light' : 'dark'
+    wx.setStorageSync('theme', next)
+    this.setData({ themeClass: app.getThemeClass() })
   },
 
   loadProfile: async function () {

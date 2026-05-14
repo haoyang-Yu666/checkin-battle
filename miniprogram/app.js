@@ -39,6 +39,21 @@ App({
 
   globalData: {
     userInfo: null,
-    openid: null
+    openid: null,
+    theme: ''  // 'dark' / 'light' / ''(跟随系统)
+  },
+
+  // 获取主题 class 名，各页面 onShow 时调用
+  getThemeClass: function () {
+    const saved = wx.getStorageSync('theme') || ''
+    if (saved === 'dark') return 'dark'
+    if (saved === 'light') return 'light'
+    // 跟随系统
+    try {
+      const sys = wx.getSystemInfoSync()
+      return sys.theme === 'dark' ? 'dark' : ''
+    } catch (e) {
+      return ''
+    }
   }
 })

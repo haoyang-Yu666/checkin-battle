@@ -63,6 +63,7 @@ Page({
   },
 
   onLoad: function () {
+    this.setData({ themeClass: getApp().getThemeClass() })
     // 构建 2-20 的人数范围
     var memberRange = []
     for (var i = 2; i <= 20; i++) {

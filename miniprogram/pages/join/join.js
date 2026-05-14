@@ -10,6 +10,7 @@ Page({
   },
 
   onLoad: function () {
+    this.setData({ themeClass: getApp().getThemeClass() })
     const app = getApp()
     const userInfo = app.globalData.userInfo
     if (userInfo) {

@@ -1,4 +1,4 @@
-<view class="page">
+<view class="page {{themeClass}}">
   <!-- 顶部看板 -->
   <view class="room-header">
     <view class="header-top">
@@ -11,6 +11,12 @@
           <text class="more-icon">···</text>
         </view>
       </view>
+    </view>
+
+    <!-- 房间ID -->
+    <view class="room-id-row" bindtap="onCopyRoomId">
+      <text class="room-id-text">ID: {{roomId}}</text>
+      <text class="room-id-copy">复制</text>
     </view>
 
     <!-- 倒计时 -->

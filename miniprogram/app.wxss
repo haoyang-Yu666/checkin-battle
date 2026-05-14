@@ -46,6 +46,42 @@ page {
   }
 }
 
+/* 手动深色模式（优先级高于 @media） */
+.dark {
+  --color-bg: #1A1A2E;
+  --color-card: #16213E;
+  --color-text: #E0E0E0;
+  --color-text-secondary: #9E9E9E;
+  --color-text-hint: #616161;
+  --color-border: #2A2A4A;
+  --color-primary-light: #1A2744;
+  --color-success-light: #1B2E1B;
+  --color-warning-light: #2E2418;
+  --color-danger-light: #2E1A1A;
+  --shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.3);
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  min-height: 100vh;
+}
+
+/* 手动浅色模式（覆盖系统深色） */
+.light {
+  --color-bg: #F0F2F5;
+  --color-card: #FFFFFF;
+  --color-text: #333333;
+  --color-text-secondary: #888888;
+  --color-text-hint: #BBBBBB;
+  --color-border: #F0F0F0;
+  --color-primary-light: #E3F2FD;
+  --color-success-light: #E8F5E9;
+  --color-warning-light: #FFF3E0;
+  --color-danger-light: #FFEBEE;
+  --shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.06);
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  min-height: 100vh;
+}
+
 .container {
   padding: 20rpx 30rpx;
   box-sizing: border-box;
